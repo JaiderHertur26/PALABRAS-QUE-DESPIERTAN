@@ -62,14 +62,14 @@ export function isAutoEligible(i:Item,now:number){
  if(!i.body||!i.summary||!i.title||!i.scheduled_at)return false;
  const t=clock(i);
  // Nunca anticipar ni publicar contenido atrasado durante días.
- return Number.isFinite(t)&&t>now-75*60_000&&t<now+45*60_000;
+ return Number.isFinite(t)&&t>=now-90*60_000&&t<now+45*60_000;
 }
 export function dueChannels(i:Item,now:number):Channel[]{
  if(!isAutoEligible(i,now))return [];
  const t=clock(i);
  return CHANNELS.filter(ch=>{
   const due=t+(ch.endsWith("story")?15*60_000:0);
-  return now>=due&&now-due<=40*60_000;
+  return now>=due&&now-due<=60*60_000;
  });
 }
 async function readyWebsite(i:Item){
@@ -80,9 +80,9 @@ async function readyWebsite(i:Item){
  await r.body?.cancel();
 }
 async function imageBytes(i:Item,ch:Channel){
- const officialSeasonStory=ch.endsWith("story")&&/^PD-(?:0(?:4[1-9]|[5-9]\d)|100)$/.test(i.code);
+ const officialSeasonStory=ch.endsWith("story")&&i.kind==="mensaje"&&/^PD-\d{3}$/.test(i.code);
  // Conservar el arte vertical original aprobado, no estirar la portada cuadrada.
- const officialArticleStory=ch.endsWith("story")&&i.kind==="articulo"&&/^ART-(?:015|016|017|018|019|020|021)$/.test(i.code);
+ const officialArticleStory=ch.endsWith("story")&&i.kind==="articulo"&&/^ART-\d{3}$/.test(i.code);
  const source=officialSeasonStory
   ?SITE+"/mensajes/historias/"+i.code.toLowerCase()+".png"
   :officialArticleStory?SITE+"/api/articulos/historia/"+i.code.toLowerCase()
@@ -94,7 +94,8 @@ async function imageBytes(i:Item,ch:Channel){
  const info=await sharp(bytes).metadata();
  if(!info.width||!info.height||info.width<250||info.height<250)throw Error("COVER_DIMENSIONS_INVALID");
  const isStory=ch.endsWith("story");
- const w=1080,h=isStory?1920:1080;
+ if(isStory&&Math.abs(info.width/info.height-9/16)>0.015)throw Error("OFFICIAL_STORY_ASPECT_INVALID");
+ const w=1080,h=isStory?1920:i.kind==="articulo"?1350:1080;
  const output=await sharp(bytes).rotate().resize(w,h,{
   fit:"contain",position:"centre",background:"#100e0c",
  }).jpeg({quality:88,mozjpeg:true}).toBuffer();
@@ -142,10 +143,12 @@ async function sendToMeta(i:Item,ch:Channel,jpeg:Buffer,mediaHash:string){
   form.set("source",new Blob([new Uint8Array(jpeg)],{type:"image/jpeg"}),i.code.toLowerCase()+".jpg");
   if(ch==="facebook_feed")form.set("caption",caption(i));
   form.set("published",ch==="facebook_story"?"false":"true");
+  if(ch==="facebook_story")form.set("no_story","true");
   const create=await postGraph(record.facebookPageId!+"/photos",pageAccess,form);
   const mediaId=String(create.id||"");
   if(!idOK(mediaId))throw Error("FACEBOOK_MEDIA_ID_MISSING");
   if(ch==="facebook_story"){
+   if(create.post_id)throw Error("FACEBOOK_STORY_UPLOAD_RETURNED_POST");
    const story=await postGraph(record.facebookPageId!+"/photo_stories",pageAccess,new URLSearchParams({photo_id:mediaId}));
    if(story.success!==true||!idOK(story.post_id))throw Error("FACEBOOK_STORY_UNVERIFIED");
    return {mediaId,postId:String(story.post_id),permalink:null};
@@ -174,7 +177,9 @@ async function sendToMeta(i:Item,ch:Channel,jpeg:Buffer,mediaHash:string){
  if(!finished)throw Error("IG_CONTAINER_NOT_READY");
  const out=await postGraph(id+"/media_publish",token,new URLSearchParams({creation_id:container}));
  if(!idOK(out.id))throw Error("IG_PUBLISH_UNVERIFIED");
- const info=await getGraph(String(out.id),token,"id,permalink,media_type").catch(()=>null);
+ const info=await getGraph(String(out.id),token,"id,permalink,media_product_type").catch(()=>null);
+ const expected=ch==="instagram_story"?"STORY":"FEED";
+ if(info?.media_product_type!==expected)throw Error("INSTAGRAM_FORMAT_UNVERIFIED_"+expected);
  return {mediaId:container,postId:String(out.id),permalink:typeof info?.permalink==="string"?info.permalink:null};
 }
 type StoryPlan={
@@ -236,10 +241,10 @@ export async function externalFeedConfirmed(i:Item,ch:Channel){
  }else if(ch==="instagram_story"){
   const id=await instagramIdentity(record,token,false);
   const resp=await getGraph(id+"/media?limit=60",token,
-   "id,caption,timestamp,media_type,permalink");
+   "id,caption,timestamp,media_product_type,permalink");
   if(!Array.isArray(resp.data))return false;
   rows=(resp.data as Record<string,unknown>[])
-   .filter(x=>x.media_type!=="STORY");
+   .filter(x=>x.media_product_type!=="STORY");
  }else return false;
  return rows.some(x=>{
   const message=String(x.message||x.caption||"");
@@ -248,13 +253,76 @@ export async function externalFeedConfirmed(i:Item,ch:Channel){
    &&timestamp>=target-10*60_000&&timestamp<=target+90*60_000;
  });
 }
+type RemoteMatch={kind:"clear"|"blocked"|"existing";reason?:string;id?:string;permalink?:string};
+function timestamp(raw:unknown){return typeof raw==="number"||typeof raw==="string"&&/^\d+$/.test(raw)?Number(raw)*1000:Date.parse(String(raw||""))}
+export function classifyRemoteFeed(i:Item,rows:Record<string,unknown>[],scheduled=false):RemoteMatch{
+ const target=feedTimestamp(i);
+ const matches=rows.filter(row=>row.media_product_type!=="STORY"&&feedContentMatches(String(row.message||row.caption||""),i));
+ if(matches.length>1)return {kind:"blocked",reason:"META_DUPLICATE_MATCHES"};
+ if(matches.length===1){
+  const row=matches[0];
+  if(scheduled)return {kind:"blocked",reason:"META_EXTERNAL_SCHEDULE"};
+  if(!idOK(row.id))return {kind:"blocked",reason:"META_MATCH_ID_UNVERIFIED"};
+  return {kind:"existing",id:String(row.id),permalink:typeof (row.permalink_url||row.permalink)==="string"?String(row.permalink_url||row.permalink):undefined};
+ }
+ if(rows.some(row=>{
+  if(row.media_product_type==="STORY")return false;
+  const t=timestamp(scheduled?row.scheduled_publish_time:row.created_time||row.timestamp);
+  return !Number.isFinite(t)||Math.abs(t-target)<=20*60_000;
+ }))return {kind:"blocked",reason:scheduled?"META_SCHEDULE_AMBIGUOUS":"META_RECENT_FEED_AMBIGUOUS"};
+ return {kind:"clear"};
+}
+export function classifyRemoteStories(i:Item,rows:Record<string,unknown>[]):RemoteMatch{
+ const target=feedTimestamp(i);
+ return rows.some(row=>{
+  const t=timestamp(row.creation_time||row.created_time||row.timestamp);
+  return !Number.isFinite(t)||t>=target-15*60_000&&t<=target+100*60_000;
+ })?{kind:"blocked",reason:"META_STORY_ALREADY_PRESENT_OR_AMBIGUOUS"}:{kind:"clear"};
+}
+async function graphRows(endpoint:string,token:string,fields?:string){
+ const rows:Record<string,unknown>[]=[];
+ let after="";
+ for(let page=0;page<5;page++){
+  const q=new URLSearchParams({limit:"100"});if(after)q.set("after",after);
+  const result=await getGraph(endpoint+"?"+q.toString(),token,fields);
+  if(!Array.isArray(result.data))throw Error("META_RECONCILIATION_INVALID");
+  rows.push(...result.data as Record<string,unknown>[]);
+  const paging=result.paging as {next?:unknown;cursors?:{after?:string}}|undefined;
+  if(!paging?.next)return rows;
+  const next=paging.cursors?.after;
+  if(!next||next===after||next.length>4096)throw Error("META_RECONCILIATION_INCOMPLETE");
+  after=next;
+ }
+ throw Error("META_RECONCILIATION_INCOMPLETE");
+}
+async function reconcileRemote(i:Item,ch:Channel):Promise<RemoteMatch>{
+ const {record,token}=await credential();
+ if(ch.startsWith("facebook")){
+  const page=record.facebookPageId!;
+  const access=await pageToken(record,token);
+  if(ch.endsWith("_story"))return classifyRemoteStories(i,await graphRows(page+"/stories",access));
+  const rows=await graphRows(page+"/published_posts",access,"id,message,created_time,permalink_url");
+  const result=classifyRemoteFeed(i,rows);
+  if(result.kind!=="clear")return result;
+  return classifyRemoteFeed(i,await graphRows(page+"/scheduled_posts",access,"id,message,scheduled_publish_time"),true);
+ }
+ const id=await instagramIdentity(record,token,ch.endsWith("_story"),ch.endsWith("_story"));
+ if(ch.endsWith("_story"))return classifyRemoteStories(i,await graphRows(id+"/stories",token,"id,timestamp"));
+ return classifyRemoteFeed(i,await graphRows(id+"/media",token,"id,caption,timestamp,media_product_type,permalink"));
+}
 async function one(i:Item,ch:Channel):Promise<AutoResult>{
  const existing=await readReceipt(i,ch);
  if(existing)return {code:i.code,channel:ch,status:"already_reserved",metaPostId:existing.metaPostId};
+ // Dar tiempo a que una eventual compartición cruzada sea visible antes de enviar el segundo destino.
+ const peer=(ch.startsWith("facebook")?"instagram":"facebook")+(ch.endsWith("_story")?"_story":"_feed") as Channel;
+ const peerReceipt=await readReceipt(i,peer);
+ if(peerReceipt&&(peerReceipt.status!=="published"||Date.now()-Date.parse(peerReceipt.updatedAt)<120_000))
+  return {code:i.code,channel:ch,status:"peer_reconciliation_pending"};
  // Las historias requieren un feed confirmado. Si el feed fue programado
  // directamente en Business Suite, exigir comprobación positiva en Graph.
  if(ch.endsWith("story")){
   const feed=await readReceipt(i,ch.startsWith("facebook")?"facebook_feed":"instagram_feed");
+  if(feed?.status==="published"&&Date.now()-Date.parse(feed.updatedAt)<10*60_000)return {code:i.code,channel:ch,status:"feed_settling"};
   if(!feed||feed.status!=="published"){
    if(!i.social_scheduled_at)return {code:i.code,channel:ch,status:"feed_not_confirmed"};
    const plan=await readStoryPlan(i);
@@ -269,6 +337,22 @@ async function one(i:Item,ch:Channel):Promise<AutoResult>{
  }
  try{
   await readyWebsite(i);
+  const evidence=await reconcileRemote(i,ch);
+  if(evidence.kind==="blocked"){
+   const time=new Date().toISOString();
+   const hold:AutoReceipt={version:1,code:i.code,channel:ch,status:"needs_review",
+    scheduledAt:new Date(feedTimestamp(i)+(ch.endsWith("_story")?900000:0)).toISOString(),
+    createdAt:time,updatedAt:time,sourceSha256:"",mediaSha256:"",metaMediaId:null,metaPostId:null,permalink:null,reason:evidence.reason||"META_RECONCILIATION_UNCERTAIN"};
+   const reservation=await store().upload(receiptPath(i,ch),new Blob([JSON.stringify(hold)],{type:"application/json"}),{upsert:false,contentType:"application/json"});
+   return {code:i.code,channel:ch,status:reservation.error?"reserve_error":"needs_review",reason:evidence.reason};
+  }
+  if(evidence.kind==="existing"){
+   const time=new Date().toISOString();
+   const external:AutoReceipt={version:1,code:i.code,channel:ch,status:"published",scheduledAt:new Date(feedTimestamp(i)).toISOString(),
+    createdAt:time,updatedAt:time,sourceSha256:"",mediaSha256:"",metaMediaId:null,metaPostId:evidence.id!,permalink:evidence.permalink||null,reason:"EXTERNAL_FEED_CONFIRMED"};
+   const reservation=await store().upload(receiptPath(i,ch),new Blob([JSON.stringify(external)],{type:"application/json"}),{upsert:false,contentType:"application/json"});
+   return {code:i.code,channel:ch,status:reservation.error?"reserve_error":"existing_feed_reconciled",metaPostId:evidence.id};
+  }
   const {output,sourceSha256,mediaSha256}=await imageBytes(i,ch);
   const createdAt=new Date().toISOString();
   const rec:AutoReceipt={version:1,code:i.code,channel:ch,status:"reserved",
@@ -302,7 +386,9 @@ export async function autoDispatch(now=Date.now()){
  const q=client();
  const {data,error}=await q.from("editorial_items").select(
   "code,kind,title,body,summary,state,approved_by_author,scheduled_at,social_scheduled_at,social_state,cover_url,canonical_url,bible_reference,updated_at"
- ).eq("state","scheduled").eq("approved_by_author",true).order("scheduled_at",{ascending:true}).limit(120);
+ ).eq("state","scheduled").eq("approved_by_author",true)
+  .gte("scheduled_at",new Date(now-115*60_000).toISOString()).lte("scheduled_at",new Date(now+45*60_000).toISOString())
+  .order("scheduled_at",{ascending:true}).limit(120);
  if(error||!Array.isArray(data))throw Error("EDITORIAL_READ_FAILED");
  const eligible=data as Item[];
  const normal=eligible.filter(i=>isAutoEligible(i,now));
@@ -315,8 +401,9 @@ export async function autoDispatch(now=Date.now()){
    :dueChannels(i,now);
   const feeds=channels.filter(c=>c.endsWith("_feed"));
   const stories=channels.filter(c=>c.endsWith("_story"));
-  results.push(...await Promise.all(feeds.map(ch=>one(i,ch))));
-  results.push(...await Promise.all(stories.map(ch=>one(i,ch))));
+  for(const ch of [...feeds,...stories]){
+   try{results.push(await one(i,ch))}catch(e){results.push({code:i.code,channel:ch,status:"needs_review",reason:e instanceof Error?e.message:"META_RECONCILIATION_UNAVAILABLE"})}
+  }
  }
  return {enabled:true,checkedAt:new Date(now).toISOString(),checkedItems:data.length,
   candidates:queue.length,externalStoryCandidates:external.length,results};

@@ -20,7 +20,7 @@ function mocked(name){
 }
 vm.runInNewContext(output,{module,exports:module.exports,require:mocked,Date,Buffer,URL,Blob,fetch:()=>{throw Error("No network")},
  process:{env:{}},setTimeout,clearTimeout,FormData,console});
-const {isAutoEligible,dueChannels,autoDispatch,externalStoryDue,validStoryPlan,feedContentMatches}=module.exports;
+const {isAutoEligible,dueChannels,autoDispatch,externalStoryDue,validStoryPlan,feedContentMatches,classifyRemoteFeed,classifyRemoteStories}=module.exports;
 const T=Date.parse("2026-11-17T00:00:00.000Z");
 function item(){
  return {code:"PD-014",kind:"mensaje",title:"Palabra aprobada",body:"Texto original autorizado",summary:"Texto aprobado",approved_by_author:true,
@@ -48,7 +48,7 @@ test("Bloquea textos sin aprobación, ya publicados, rutas no oficiales y fuera 
   {canonical_url:"https://attacker.example/mensajes/falso"},
   {social_state:"PROGRAMADO EN META"},{social_state:"published"},
  ])assert.equal(isAutoEligible({...item(),...patch},T),false,JSON.stringify(patch));
- assert.equal(dueChannels(item(),T+3600_000).length,0);
+ assert.equal(dueChannels(item(),T+76*60_000).length,0);
 });
 test("Desactivación global impide consultar datos o enviar a Meta",async()=>{
  const result=await autoDispatch(T);
@@ -106,8 +106,33 @@ test("Historias preprogramadas no modifican feeds externos ni crean publicacione
 
 test("Temporada 01 usa el diseño vertical oficial de cada historia sin sustituirlo por el feed cuadrado",()=>{
  assert.match(source,/officialSeasonStory=ch\.endsWith\("story"\)/);
- assert.ok(source.includes("4[1-9]|[5-9]") && source.includes("|100)$"));
+ assert.ok(source.includes('i.kind==="mensaje"&&/^PD-\\d{3}$/.test(i.code)'));
  assert.match(source,/SITE\+"\/mensajes\/historias\/"\+i\.code\.toLowerCase\(\)\+"\.png"/);
  assert.match(source,/OFFICIAL_STORY_IMAGE_UNAVAILABLE/);
  assert.match(source,/fit:"contain"/);
+});
+
+test("Conciliación positiva evita reenviar un feed y bloquea dobles coincidencias",()=>{
+ const i=item(),row={id:"123456789",caption:i.code+" · "+i.title,timestamp:new Date(T).toISOString(),media_product_type:"FEED"};
+ assert.equal(classifyRemoteFeed(i,[row]).kind,"existing");
+ assert.equal(classifyRemoteFeed(i,[row,row]).reason,"META_DUPLICATE_MATCHES");
+ assert.equal(classifyRemoteFeed(i,[row],true).reason,"META_EXTERNAL_SCHEDULE");
+ assert.equal(classifyRemoteFeed(i,[{...row,caption:"",id:"123456780"}]).kind,"blocked");
+ assert.equal(classifyRemoteFeed(i,[{...row,caption:"Otro contenido",timestamp:new Date(T-86400000).toISOString()}]).kind,"clear");
+ assert.equal(classifyRemoteFeed(i,[{...row,media_product_type:"STORY"}]).kind,"clear");
+});
+test("Historias próximas o sin tiempo verificable nunca se reenvían automáticamente",()=>{
+ const i=item();
+ assert.equal(classifyRemoteStories(i,[]).kind,"clear");
+ assert.equal(classifyRemoteStories(i,[{id:"123456789",timestamp:new Date(T+900000).toISOString()}]).kind,"blocked");
+ assert.equal(classifyRemoteStories(i,[{id:"123456789"}]).kind,"blocked");
+ assert.equal(classifyRemoteStories(i,[{creation_time:(T-86400000)/1000}]).kind,"clear");
+});
+test("Preflight, secuencia entre redes y tipo de producto se comprueban antes de confirmar",()=>{
+ assert.match(source,/await reconcileRemote\(i,ch\)/);
+ assert.match(source,/peer_reconciliation_pending/);
+ assert.match(source,/form\.set\("no_story","true"\)/);
+ assert.match(source,/INSTAGRAM_FORMAT_UNVERIFIED_/);
+ assert.match(source,/META_RECONCILIATION_INCOMPLETE/);
+ assert.ok(!source.includes("Promise.all(feeds.map"));
 });

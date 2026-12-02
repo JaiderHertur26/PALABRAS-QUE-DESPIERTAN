@@ -26,7 +26,7 @@ test("El programador incorpora la historia oficial de PD-100 y nunca la portada 
  assert.match(value,/OFFICIAL_STORY_IMAGE_UNAVAILABLE/);
  assert.match(value,/\/mensajes\/historias\//);
  assert.match(value,/detailedSeason=/);
- assert.ok(value.includes("|100)$"));
+ assert.ok(value.includes('i.kind==="mensaje"&&/^PD-\\d{3}$/.test(i.code)'));
  const proxy=fs.readFileSync(path.join(root,"proxy.ts"),"utf8");
  assert.match(proxy,/const plannedStory=/);
  assert.match(proxy,/if\(planned\|\|plannedStory\|\|articleCover\)/);
