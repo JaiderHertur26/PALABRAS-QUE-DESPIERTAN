@@ -197,3 +197,12 @@ p{overflow-wrap:break-word}
 .season-card{min-height:0}
 }
 }
+
+@media screen{
+.message-edition-feature{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);align-items:center;gap:clamp(1.5rem,5vw,5rem);padding:clamp(1.4rem,4vw,3.4rem);margin:0 0 3rem;border:1px solid #917a55;background:linear-gradient(130deg,#29271c,#171813);border-top:2px solid var(--gold)}
+.message-edition-art{display:block;width:min(100%,390px);margin:auto;padding:.45rem;border:1px solid var(--line-soft);background:#10110d}
+.message-edition-art img{display:block;width:100%;height:auto;object-fit:contain}
+.message-edition-feature h2{font-size:clamp(2rem,4vw,4rem);line-height:1.12;color:var(--cream);margin:.6rem 0 1.1rem}
+.message-edition-excerpt{font-family:var(--serif);font-size:clamp(1.1rem,1.7vw,1.45rem);line-height:1.75;color:var(--muted);max-width:40ch}
+@media(max-width:680px){.message-edition-feature{grid-template-columns:1fr;gap:1.5rem}.message-edition-feature h2{font-size:2rem}.message-edition-art{max-width:340px}}
+}

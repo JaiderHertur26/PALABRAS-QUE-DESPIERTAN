@@ -1,5 +1,6 @@
+import Image from "next/image";
 import type { Metadata } from "next";
-import { temporadas, seriePorId } from "@/lib/editorial";
+import { temporadas, seriePorId, extracto } from "@/lib/editorial";
 import {publicMensajes} from "@/lib/editorial-live";
 import {buscarPublicos} from "@/lib/search-live";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -19,9 +20,14 @@ export default async function Mensajes({searchParams}: {searchParams: Promise<Pa
  const resultado=await buscarPublicos({q,temporada,serie,orden});
  const publicados=await publicMensajes();
  const filtrado=Boolean(q||temporada||serie||orden!=="recientes");
+ const destacado=!filtrado?resultado[0]:undefined;
  return <div className="shell content-page">
   <Breadcrumbs items={[{texto:"Mensajes"}]}/>
   <SectionIntro eyebrow="ARCHIVO DE REFLEXIONES" title="Mensajes que despiertan" description="Palabras breves para leer despacio, contemplar y llevar a la vida. Este archivo muestra únicamente los pensamientos publicados y verificados."/>
+  {destacado&&<section className="message-edition-feature" aria-labelledby="message-edition-title">
+    <a className="message-edition-art" href={"/mensajes/"+destacado.slug}><Image src={destacado.imagen} alt={"Tarjeta original de "+destacado.titulo} width={1254} height={1254} sizes="(max-width:680px) 85vw, 360px"/></a>
+    <div><p className="eyebrow">LECTURA DESTACADA / {destacado.id}</p><h2 id="message-edition-title">{destacado.titulo}</h2><p className="message-edition-excerpt">{extracto(destacado.texto)}</p><a className="button-gold" href={"/mensajes/"+destacado.slug}>Leer y contemplar</a></div>
+  </section>}
   <ArchiveFilters q={q} temporada={temporada} serie={serie} orden={orden} published={publicados}/>
   <div className="archive-result-header"><p role="status">{resultado.length} {resultado.length===1?"reflexión disponible":"reflexiones disponibles"}{filtrado?" con estos filtros":""}</p>
    <span className="archive-note">{publicados.length} {publicados.length===1?"mensaje publicado":"mensajes publicados"} en el archivo</span>

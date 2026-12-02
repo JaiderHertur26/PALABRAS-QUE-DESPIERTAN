@@ -31,8 +31,9 @@ test("los testimonios distinguen experiencia y enseñanza doctrinal",()=>{
 });
 test("solo los artículos aprobados y autorizados aparecen en la revista",()=>{
  assert.equal(articleStore.version,2);
- assert.equal(articleStore.articulos.length,12);
- assert.deepEqual(articleStore.articulos.map(a=>a.id),Array.from({length:12},(_,i)=>"ART-"+String(i+1).padStart(3,"0")));
+ const permits=JSON.parse(source("data/article-publication-allowlist.json")).articulos.filter(a=>a.autorizaWeb===true);
+ assert.equal(articleStore.articulos.length,permits.length);
+ assert.deepEqual(articleStore.articulos.map(a=>a.id),permits.map(a=>a.id));
  assert.ok(articleStore.articulos.every(a=>a.estado==="PUBLICADO EN REVISTA PROPIA"&&a.contenido.length>3500));
  assert.deepEqual(published.articulos,[]); // catálogo PD independiente; los ART viven en public-articles.json
 });

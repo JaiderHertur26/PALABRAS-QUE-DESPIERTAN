@@ -34,13 +34,12 @@ test("Las relaciones de fondo se declaran explícitamente y requieren ambos extr
  assert.doesNotMatch(render,/articulos\.slice\(0,2\)|mensajes\.slice\(0,2\)/);
 });
 test("La portada móvil permite llegar a publicaciones directamente",()=>{
- const page=read("app/page.tsx");
- const css=read("app/editorial-improvements.css");
- assert.match(page,/home-hero-shortcuts/);
- assert.match(page,/Última investigación/);
- assert.match(page,/Mensaje más reciente/);
- assert.match(css,/max-width:680px/);
- assert.match(css,/hero-art\{height:145px/);
+ const page=read("app/page.tsx"),css=read("app/edition.css");
+ assert.match(page,/edition-index/);
+ assert.ok(page.indexOf('className="edition-index"')<page.indexOf('className="edition-hero"'));
+ assert.match(page,/href="\/articulos"/);assert.match(page,/href="\/mensajes"/);
+ assert.match(css,/@media\(max-width:760px\)/);
+ assert.match(css,/\.edition-index>a\{min-height:44px\}/);
 });
 test("Novedades y RSS usan solo el catálogo público y no recopilan datos personales",()=>{
  const page=read("app/novedades/page.tsx");
@@ -70,7 +69,7 @@ test("La portada usa fondos livianos sin alterar el PNG original",()=>{
  const original=path.join(root,"public/identidad/cruz-fondo.png");
  assert.match(css,/cruz-fondo-home\.webp/);
  assert.match(css,/cruz-fondo-home-mobile\.webp/);
- assert.match(home,/rel="preload" as="image"/);
+ assert.match(home,/priority fetchPriority="high"/);
  assert.match(card,/sizes="\(max-width: 680px\) 320px/);
  assert.ok(fs.statSync(original).size>1000000);
  assert.ok(fs.statSync(desktop).size<75000);
@@ -81,6 +80,7 @@ test("Se mantiene la identidad visual sin cambios en las tarjetas originales",()
  const home=read("app/page.tsx");
  assert.match(css,/--article-scale/);
  assert.match(home,/identidad\/portada-oficial\.png/);
- assert.match(home,/MensajeCard|MessageCard/);
+ assert.match(home,/src=\{destacado.imagen\}/);
+ assert.match(read("app/edition.css"),/\.edition-side-image img\{[^}]*object-fit:contain/);
  assert.doesNotMatch(css,/\.featured-message-image\s*\{[^}]*display:none/);
 });

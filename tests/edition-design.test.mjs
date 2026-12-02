@@ -28,3 +28,10 @@ test("Editorial navigation precedes the feature and preserves mobile readability
  for(const selector of [".seasons-grid",".series-cards",".unified-article-result",".author-profile",".novedades-list"])assert.ok(css.includes(selector));
  assert.match(css,/\.unified-article-cover img\{[^}]*object-fit:contain/);
 });
+
+test("Message section feature uses only filtered public results and complete original image",()=>{
+ const page=read("app/mensajes/page.tsx"),css=read("app/edition.css");
+ assert.match(page,/destacado=!filtrado\?resultado\[0\]:undefined/);
+ assert.match(page,/src=\{destacado.imagen\}/);
+ assert.match(css,/\.message-edition-art img\{[^}]*object-fit:contain/);
+});
