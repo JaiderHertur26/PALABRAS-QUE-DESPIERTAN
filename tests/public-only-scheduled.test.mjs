@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import crypto from "node:crypto";
+import {verifyPrivateGraphics} from "../scripts/verify-private-graphics.mjs";
 const root=path.resolve(import.meta.dirname,"..");
 const read=p=>fs.readFileSync(path.join(root,p),"utf8");
 
@@ -32,35 +32,16 @@ test("Imágenes originales futuras requieren elegibilidad pública, incluso opti
  assert.match(read("lib/editorial-live.ts"),/scheduled_at/);
  assert.match(read(".vercelignore"),/!proxy\.ts/);
 });
-test("Los 20 gráficos se copiaron intactos desde sus originales",(t)=>{
- if(!fs.existsSync(path.join(root,"data/graphic-integrity.json"))){
-  t.skip("Los originales futuros permanecen fuera del repositorio público; se verifican en la máquina editorial.");
-  return;
- }
- const manifest=JSON.parse(read("data/graphic-integrity.json"));
- assert.equal(manifest.items.length,20);
- for(const item of manifest.items){
-  const hash=crypto.createHash("sha256").update(fs.readFileSync(path.join(root,item.file))).digest("hex");
-  assert.equal(hash,item.sha256,item.code);
- }
+test("Every authorized message graphic matches its private original",{timeout:900000},async()=>{
+ await verifyPrivateGraphics("mensaje");
 });
 test("Los estilos de móvil corrigen la sobrescritura del pie de página",()=>{
  const css=read("app/magazine-community.css");
  assert.match(css,/@media \(max-width:700px\)\{[\s\S]*?footer-content\{grid-template-columns:minmax\(0,1fr\)/);
 });
 
-test("Las doce tarjetas de los artículos conservan el archivo original sin modificaciones",(t)=>{
- const file=path.join(root,"data/article-graphic-integrity.json");
- if(!fs.existsSync(file)){t.skip("Los archivos privados se comprueban en el equipo editorial, no en GitHub");return;}
- const data=JSON.parse(fs.readFileSync(file,"utf8").replace(/^\uFEFF/,""));
- assert.equal(data.items.length,12);
- for(let i=0;i<12;i++){
-  const item=data.items[i];
-  assert.equal(item.code,"ART-"+String(i+1).padStart(3,"0"));
-  assert.ok(fs.existsSync(path.join(root,item.file)));
-  const sha=crypto.createHash("sha256").update(fs.readFileSync(path.join(root,item.file))).digest("hex");
-  assert.equal(sha,item.sha256,item.code+" debe mantener su arte original");
- }
+test("Every authorized article cover matches its private original",{timeout:900000},async()=>{
+ await verifyPrivateGraphics("articulo");
 });
 test("Portadas originales de artículos: biblioteca, ficha, SEO y privacidad según programación",()=>{
  const library=read("app/articulos/page.tsx");
