@@ -5,6 +5,7 @@ import "./responsive.css";
 import "./social.css";
 import "./magazine-community.css";
 import "./editorial-improvements.css";
+import "./edition.css";
 import {Header} from "@/components/Header";
 import {Footer} from "@/components/Footer";
 import {autor,descripcion,lema,nombreProyecto} from "@/lib/editorial";

@@ -13,6 +13,8 @@ export const dynamic="force-dynamic";
 export default async function Revista(){
  const [articulos,temas,mensajes]=await Promise.all([publicArticulos(),publicTemas(),publicMensajes()]);
  const mensaje=mensajes[0];
+ const recientes=[...articulos].sort((a,b)=>b.fecha.localeCompare(a.fecha)||b.id.localeCompare(a.id));
+ const portada=recientes[0];
  const t07=temporadas.find(t=>t.id==="T07");
  return <div className="magazine-page">
   <div className="shell magazine-top">
@@ -21,17 +23,17 @@ export default async function Revista(){
     <span>REVISTA DE REFLEXIÓN Y PUBLICACIÓN TEOLÓGICA</span>
     <h1>PALABRAS <em>QUE DESPIERTAN</em></h1>
     <p>La fe que se piensa, se contempla y se lleva a la vida.</p>
-    <div className="masthead-rule"><span>Edición inaugural · Artículos autorizados</span><span>Dirección: {autor}</span></div>
+    <div className="masthead-rule"><span>Edición digital · Investigación y reflexión</span><span>Dirección: {autor}</span></div>
    </div>
    <div className="magazine-cover-grid">
     <div className="magazine-cover-copy">
-     <p className="eyebrow">EN PORTADA · APRENDER A CONFIAR</p>
-     <h2>Una palabra que abre el corazón.</h2>
-     <p>La revista nace para dar a cada pensamiento su lugar en un camino mayor: una meditación, el fundamento de la fe, la investigación y el diálogo con quienes leen.</p>
-     <p>La oración no comienza porque Dios desconozca nuestra vida. Comienza cuando el corazón se dispone a encontrarse con Él.</p>
-     <Link className="button-gold" href={mensaje?`/mensajes/${mensaje.slug}`:"/mensajes"}>Leer el mensaje inaugural <span aria-hidden="true">↗</span></Link>
+     <p className="eyebrow">EN PORTADA · {portada?.id||"LA PALABRA"}</p>
+     <h2>{portada?.titulo||"Una palabra que abre el corazón."}</h2>
+     {portada?.subtitulo&&<p className="edition-subtitle">{portada.subtitulo}</p>}
+     <p>{portada?.resumen||"La revista nace para dar a cada pensamiento su lugar en un camino mayor: una meditación, el fundamento de la fe, la investigación y el diálogo con quienes leen."}</p>
+     <Link className="button-gold" href={portada?`/articulos/${portada.slug}`:mensaje?`/mensajes/${mensaje.slug}`:"/mensajes"}>{portada?"Leer investigación":"Leer reflexión"} <span aria-hidden="true">↗</span></Link>
     </div>
-    <div className="magazine-cover-visual"><Image src="/identidad/portada-oficial.png" alt="Portada original con brote dorado iluminado" width={1024} height={1536} priority sizes="(max-width:900px) 80vw, 38vw"/></div>
+    <div className="magazine-cover-visual"><Image src={portada?.imagen||"/identidad/portada-oficial.png"} alt={portada?"Portada original de "+portada.titulo:"Portada original con brote dorado iluminado"} width={1024} height={1536} priority sizes="(max-width:900px) 80vw, 38vw"/></div>
    </div>
   </div>
 
@@ -63,7 +65,7 @@ export default async function Revista(){
      <article><span>✦</span><h3>Tradición y Magisterio</h3><p>Comprender en comunión con la fe de la Iglesia, con referencias y criterios claros.</p></article>
      <article><span>◇</span><h3>Psicología y vida</h3><p>Dialogar con conocimientos rigurosos sin sustituir la teología ni atribuir resultados clínicos.</p></article>
     </div>
-    <div className="magazine-article-links"><p className="academic-footnote">{articulos.length} investigaciones aprobadas y disponibles en la revista.</p>{articulos.slice(-3).reverse().map(a=><Link className="magazine-article-link" key={a.slug} href={`/articulos/${a.slug}`}><span>{a.id}</span><strong>{a.titulo}</strong><span aria-hidden="true">↗</span></Link>)}</div>
+    <div className="magazine-article-links"><p className="academic-footnote">{articulos.length} investigaciones aprobadas y disponibles en la revista.</p>{recientes.slice(0,3).map(a=><Link className="magazine-article-link" key={a.slug} href={`/articulos/${a.slug}`}><span>{a.id}</span><strong>{a.titulo}</strong><span aria-hidden="true">↗</span></Link>)}</div>
    </div>
   </section>
 

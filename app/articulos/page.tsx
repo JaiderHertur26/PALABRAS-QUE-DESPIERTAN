@@ -16,8 +16,9 @@ export const metadata:Metadata={
 export const dynamic="force-dynamic";
 export default async function Articulos(){
  const ordenados=[...await publicArticulos()].sort((a,b)=>a.id.localeCompare(b.id));
+ const destacado=[...ordenados].sort((a,b)=>b.fecha.localeCompare(a.fecha)||b.id.localeCompare(a.id))[0];
  const temasVisibles=temasEditoriales.filter(t=>ordenados.some(a=>temasDeArticulo(a).includes(t.id)));
- return <main className="shell research-library">
+ return <div className="shell research-library">
   <Breadcrumbs items={[{texto:"Revista",href:"/revista"},{texto:"Artículos"}]}/>
   <header className="research-library-header">
    <p className="eyebrow">REVISTA PALABRAS QUE DESPIERTAN · INVESTIGACIÓN TEOLÓGICA</p>
@@ -29,12 +30,16 @@ export default async function Articulos(){
    <p>Investigaciones originales aprobadas por el autor y publicadas en esta revista independiente. No son documentos oficiales del Magisterio ni trabajos con evaluación externa por pares.</p>
    <Link className="text-link" href="/teologia">Nuestro enfoque teológico ↗</Link>
   </div>
+  {destacado&&<aside className="library-feature" aria-labelledby="library-feature-title">
+   {destacado.imagen&&<Link href={"/articulos/"+destacado.slug} className="library-feature-cover" aria-label={"Leer "+destacado.titulo}><Image src={destacado.imagen} alt={"Portada original "+destacado.id} width={1024} height={1536} sizes="(max-width:680px) 65vw, 240px"/></Link>}
+   <div><p className="eyebrow">LECTURA DESTACADA · {destacado.id}</p><h2 id="library-feature-title">{destacado.titulo}</h2>{destacado.subtitulo&&<p className="edition-subtitle">{destacado.subtitulo}</p>}<p>{destacado.resumen}</p><Link className="button-gold" href={"/articulos/"+destacado.slug}>Abrir investigación ↗</Link></div>
+  </aside>}
   {temasVisibles.length>0&&<nav className="editorial-topic-links research-topic-menu" aria-label="Explorar investigaciones por tema">
    <span>EXPLORAR POR TEMA</span>
    {temasVisibles.map(t=><Link key={t.id} href={"/buscar?tipo=articulos&tema="+t.id}>{t.nombre}</Link>)}
   </nav>}
   <section id="articulos-publicados" aria-labelledby="library-title">
-   <div className="research-section-top"><h2 id="library-title">Cuadernos de investigación</h2><span>ART-001 — ART-{String(ordenados.length).padStart(3,"0")}</span></div>
+   <div className="research-section-top"><h2 id="library-title">Cuadernos de investigación</h2><span>ART-001 — ART-{ordenados.at(-1)?.id.replace("ART-","")||"000"}</span></div>
    <div className="research-library-grid">
     {ordenados.map((a,i)=><article className="research-card" key={a.slug}>
      {a.imagen&&<Link className="research-card-cover" href={"/articulos/"+a.slug} aria-label={"Ver el artículo "+a.titulo}>
@@ -53,5 +58,5 @@ export default async function Articulos(){
    </div>
   </section>
   <aside className="research-library-note"><p>Una misma investigación puede inspirar mensajes breves, pero los dos formatos tienen sus propios procesos editoriales. Las referencias se ofrecen en cada artículo para que el lector pueda contrastar las fuentes.</p></aside>
- </main>;
+ </div>;
 }
