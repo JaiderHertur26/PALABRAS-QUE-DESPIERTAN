@@ -18,6 +18,9 @@ export default async function Inicio(){
     <h1 id="home-title">Palabras que <em>despiertan</em></h1>
     <div className="edition-deck"><p>{descripcion}</p><span>Dirección editorial · {autor}</span></div>
     <div className="edition-rule"><span/><span aria-hidden="true">✦</span><span/></div>
+    <nav className="edition-index" aria-label="Explorar la revista">
+     <a className="button-gold" href="/mensajes">Mensajes <span aria-hidden="true">↗</span></a><a href="/articulos">Investigaciones <span>{articulos.length}</span></a><a href="/series">Series</a><a href="/temporadas">Temporadas</a><a href="/buscar">Buscar por tema ↗</a>
+    </nav>
     <div className="edition-hero">
      <div className="edition-hero-copy">
       <p className="eyebrow">01 / {ultimoArticulo?"INVESTIGACIÓN EN PORTADA":"BIENVENIDOS A LA REVISTA"}</p>
@@ -41,9 +44,6 @@ export default async function Inicio(){
       <a className="text-link" href={destacado?"/mensajes/"+destacado.slug:"/mensajes"}>Leer mensaje ↗</a>
      </aside>
     </div>
-    <nav className="edition-index" aria-label="Explorar la revista">
-     <a className="button-gold" href="/mensajes">Mensajes <span aria-hidden="true">↗</span></a><a href="/articulos">Investigaciones <span>{articulos.length}</span></a><a href="/series">Series</a><a href="/temporadas">Temporadas</a><a href="/buscar">Buscar por tema ↗</a>
-    </nav>
    </div>
   </section>
   {recientes.length>0&&<section className="shell edition-section" aria-labelledby="ultimo-articulo-titulo">

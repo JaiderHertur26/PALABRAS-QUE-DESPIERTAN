@@ -20,3 +20,11 @@ test("Biblioteca sin segundo landmark main, lectura destacada y portadas complet
  assert.doesNotMatch(a,/<main\b/);assert.match(a,/await publicArticulos\(\)/);assert.match(a,/library-feature/);
  assert.match(css,/\.research-library \.research-card-cover img\{[^}]*object-fit:contain/);
 });
+
+test("Editorial navigation precedes the feature and preserves mobile readability",()=>{
+ const home=read("app/page.tsx"),css=read("app/edition.css");
+ assert.ok(home.indexOf('<nav className="edition-index"')<home.indexOf('<div className="edition-hero">'));
+ assert.match(css,/\.edition-message-grid\{grid-template-columns:1fr;gap:1\.75rem\}/);
+ for(const selector of [".seasons-grid",".series-cards",".unified-article-result",".author-profile",".novedades-list"])assert.ok(css.includes(selector));
+ assert.match(css,/\.unified-article-cover img\{[^}]*object-fit:contain/);
+});
