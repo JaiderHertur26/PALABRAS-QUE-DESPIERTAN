@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "autorizacion": "Autorización editorial general del autor de publicar todos los artículos aprobados en su propia revista web; ART-001 a ART-012, 13-11-2026.",
+  "autorizacion": "Artículos aprobados según Centro Editorial; visibilidad determinada exclusivamente por el calendario y estado de Supabase.",
   "articulos": [
     {
       "id": "ART-001",
@@ -48,6 +48,78 @@
     },
     {
       "id": "ART-012",
+      "autorizaWeb": true
+    },
+    {
+      "id": "ART-013",
+      "autorizaWeb": true
+    },
+    {
+      "id": "ART-014",
+      "autorizaWeb": true
+    },
+    {
+      "id": "ART-015",
+      "autorizaWeb": true
+    },
+    {
+      "id": "ART-016",
+      "autorizaWeb": true
+    },
+    {
+      "id": "ART-017",
+      "autorizaWeb": true
+    },
+    {
+      "id": "ART-018",
+      "autorizaWeb": true
+    },
+    {
+      "id": "ART-019",
+      "autorizaWeb": true
+    },
+    {
+      "id": "ART-020",
+      "autorizaWeb": true
+    },
+    {
+      "id": "ART-021",
+      "autorizaWeb": true
+    },
+    {
+      "id": "ART-022",
+      "autorizaWeb": true
+    },
+    {
+      "id": "ART-023",
+      "autorizaWeb": true
+    },
+    {
+      "id": "ART-024",
+      "autorizaWeb": true
+    },
+    {
+      "id": "ART-025",
+      "autorizaWeb": true
+    },
+    {
+      "id": "ART-026",
+      "autorizaWeb": true
+    },
+    {
+      "id": "ART-027",
+      "autorizaWeb": true
+    },
+    {
+      "id": "ART-028",
+      "autorizaWeb": true
+    },
+    {
+      "id": "ART-029",
+      "autorizaWeb": true
+    },
+    {
+      "id": "ART-030",
       "autorizaWeb": true
     }
   ]

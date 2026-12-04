@@ -1,98 +1,43 @@
-/**
- * Revista web de PALABRAS QUE DESPIERTAN.
- * Importación DE SOLO LECTURA de manuscritos ART-### APROBADOS;
- * no toca MENSAJES, ni los originales de ARTÍCULOS.
- */
-import fs from 'node:fs/promises';
-import {createHash} from 'node:crypto';
-import path from 'node:path';
-import {fileURLToPath} from 'node:url';
-
-const web=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const project=path.resolve(web,'..');
-const root=path.join(project,'ARTÍCULOS');
-const allow=JSON.parse(await fs.readFile(path.join(web,'data','article-publication-allowlist.json'),'utf8'));
-if(allow.version!==1 || !Array.isArray(allow.articulos))throw Error('Lista blanca ART inválida');
-const index=await fs.readFile(path.join(root,'INDICE MAESTRO - ARTICULOS Y MENSAJES.md'),'utf8');
-const entradas=new Map();
-for(const line of index.split(/\r?\n/)){
- const m=line.match(/^\|\s*(ART-\d{3})\s*\|\s*([^|]+)\|\s*([^|]+)\|/);
- if(m)entradas.set(m[1],{titulo:m[2].trim(),estado:m[3].trim()});
+import fs from "node:fs";import path from "node:path";import crypto from "node:crypto";import {createRequire} from "node:module";import {fileURLToPath} from "node:url";
+const web=path.resolve(path.dirname(fileURLToPath(import.meta.url)),".."),root=path.resolve(web,"..","..",".."),a=path.join(root,"ARTÍCULOS"),req=createRequire(path.join(web,"package.json"));
+req("@next/env").loadEnvConfig(path.join(root,"PÁGINA WEB"));
+const {createClient}=req("@supabase/supabase-js");
+const official="https://lwuzkjvolxwkxdyafcjv.supabase.co",secret=process.env.SUPABASE_SECRET_KEY||"";
+if(process.env.NEXT_PUBLIC_SUPABASE_URL!==official||!secret.startsWith("sb_secret_"))throw Error("OFFICIAL_DB_NOT_AVAILABLE");
+const db=createClient(official,secret,{auth:{persistSession:false,autoRefreshToken:false}});
+const {data:rows,error}=await db.from("editorial_items").select("code,kind,title,subtitle,summary,body,slug,canonical_url,cover_url,state,approved_by_author,scheduled_at,published_at").eq("kind","articulo").order("code");
+if(error||!rows?.length||rows.some(x=>x.approved_by_author!==true))throw Error("CHECK_FAILED");
+const sha=x=>crypto.createHash("sha256").update(x).digest("hex");
+const index=path.join(a,"INDICE MAESTRO - ARTICULOS Y MENSAJES.md"),reg=path.join(a,"REGISTRO EDITORIAL CICLOS I Y II - ESTADOS REALES.md");
+const old=fs.readFileSync(index,"utf8"),links=new Map();
+for(const line of old.split(/\r?\n/)){const m=line.match(/^\|\s*(ART-\d{3})\s*\|([^|]*)\|([^|]*)\|([^|]*)\|/);if(m&&!links.has(m[1]))links.set(m[1],m[4].trim());}
+const esc=x=>String(x??"").replaceAll("|"," / ").replace(/\r?\n/g," ");
+const date=x=>x?new Intl.DateTimeFormat("es-CO",{dateStyle:"medium",timeStyle:"short",timeZone:"America/Bogota"}).format(new Date(x)):"";
+const visible=x=>x.state==="published"||x.state==="scheduled"&&Date.parse(x.scheduled_at)<=Date.now();
+const snapshot=[];
+for(const row of rows){
+ const file=fs.readdirSync(a).filter(n=>n.startsWith(row.code+" - ")&&n.endsWith(" - APROBADO.md"));
+ if(file.length!==1)throw Error("DUPLICATE "+row.code);
+ const bytes=fs.readFileSync(path.join(a,file[0])),source=bytes.toString("utf8").replace(/^\uFEFF/,"").replace(/\r/g,""),lines=source.split("\n");
+ const hook=lines.findIndex(x=>/^## Una pregunta para mirar de nuevo\s*$/.test(x)),summary=lines.findIndex(x=>/^#{2,3} Resumen\s*$/.test(x)),intro=lines.findIndex(x=>/^#{2,3}\s+(?:\d+\.\s+)?Introducci[oó]n\b/i.test(x));
+ let body=hook>=0&&summary>hook&&intro>summary?lines.slice(hook,summary).join("\n").trim()+"\n\n"+lines.slice(intro).join("\n").trim():intro>=0?lines.slice(intro).join("\n").trim():"";
+ if(/^# /.test(lines[0])&&/^## /.test(lines[1])&&/^\*P\. Jaider Herrera Turizo · Palabras que despiertan\*$/.test(lines[3]))body=lines.slice(4).join("\n").trim().replace(/^### /gm,"## ");
+ const normalized=body.replace(/\n---\n/g,"\n").split(/\n### Referencias del proyecto editorial\s*\n/)[0].trim();
+ const match=body===row.body||normalized===row.body.trim()||source.includes(row.body)||source.replace(/\s+/g," ").includes(row.body.replace(/\s+/g," "));
+ console.log(JSON.stringify({code:row.code,match,local:body.length,live:row.body.length,visible:visible(row)}));
+ if(!match)throw Error("SOURCE_MISMATCH "+row.code);
+ const refs=[...new Set((row.body.match(/https?:\/\/[^\s<>)\]]+/g)||[]).map(s=>s.replace(/[.,;]+$/,"")))].filter(s=>s.startsWith("https:"));
+ const timestamp=row.published_at||row.scheduled_at;
+ snapshot.push({id:row.code,slug:row.slug,titulo:row.title,subtitulo:row.subtitle,resumen:row.summary||"",abstract:"",contenido:row.body,referencias:refs,autor:"P. Jaider Herrera Turizo",fecha:timestamp.slice(0,10),fechaEdicion:timestamp.slice(0,10),estado:"PUBLICADO EN REVISTA PROPIA",integridad:sha(bytes),palabras:row.body.trim().split(/\s+/).length});
 }
-const files=await fs.readdir(root);
-const idUsed=new Set(),slugUsed=new Set(),articles=[];
-const anchor=s=>s.toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-const hash=s=>createHash('sha256').update(s).digest('hex');
-function extract(source,caption){
- const lines=source.replace(/\r/g,'').split('\n');
- const i=lines.findIndex(x=>new RegExp('^#{2,3}\\s+'+caption+'\\s*$','i').test(x.trim()));
- if(i<0)return '';
- const body=[];
- for(let n=i+1;n<lines.length;n++){
-  if(/^#{2,3}\s+/.test(lines[n]))break;
-  body.push(lines[n]);
- }
- return body.join('\n').trim();
+const top="# PALABRAS QUE DESPIERTAN — ÍNDICE MAESTRO DE ARTÍCULOS\n\n**Autor:** P. Jaider Herrera Turizo. **Fuente de estados:** Centro Editorial/Supabase. Una sola edición vigente por artículo; leer AGENTS.md y el criterio permanente antes de crear o publicar. Modelo narrativo y visual: ART-003.\n\n";
+const header="| ID | Título | Estado verificable | Vinculación temática |\n|---|---|---|---|\n";
+const list=rows.map(r=>["",r.code,esc(r.title+(r.subtitle?": "+r.subtitle:"")),"APROBADO POR EL AUTOR · "+(visible(r)?"VISIBLE EN WEB":"PROGRAMADO")+" · "+date(r.published_at||r.scheduled_at),esc(links.get(r.code)||"Consultar plan maestro y ficha doctrinal"),""].join(" | ")).join("\n");
+fs.writeFileSync(index,top+header+list+"\n\n**Consulta:** Fuentes en FUENTES, imágenes y descripciones oficiales en sus carpetas. La fecha de publicación web no constituye prueba de entrega en redes sociales. Las investigaciones son de la revista propia, no trabajos con evaluación académica externa acreditada.\n");
+fs.writeFileSync(reg,"# REGISTRO EDITORIAL VIGENTE — PALABRAS QUE DESPIERTAN\n\n**Consulta actual:** "+date(new Date().toISOString())+" (Colombia). "+rows.length+" artículos autorizados. La fecha efectiva de web se deriva del estado y fecha registrados; comprobar los recibos de cada red en el Centro Editorial.\n\n| ID | Estado web | Fecha de Colombia | Imagen | Enlace |\n|---|---|---|---|---|\n"+rows.map(r=>["",r.code,visible(r)?"VISIBLE":"PROGRAMADO",date(r.published_at||r.scheduled_at),esc(r.cover_url),esc(r.canonical_url),""].join(" | ")).join("\n")+"\n");
+for(const dir of [web]){
+ if(!fs.existsSync(dir))continue;
+ fs.writeFileSync(path.join(dir,"data","article-publication-allowlist.json"),JSON.stringify({version:1,autorizacion:"Artículos aprobados según Centro Editorial; visibilidad determinada exclusivamente por el calendario y estado de Supabase.",articulos:rows.map(r=>({id:r.code,autorizaWeb:true}))},null,2)+"\n");
+ fs.writeFileSync(path.join(dir,"data","public-articles.json"),JSON.stringify({version:2,fuente:"Ediciones vigentes verificadas contra Centro Editorial y originales locales; la visibilidad depende de Supabase.",articulos:snapshot},null,2)+"\n");
 }
-function fullArticle(source){
- const lines=source.replace(/\r/g,'').split('\n');
- let first=lines.findIndex(l=>/^#{2,3}\s+(?:(?:\d+\.\s+)?Introducci[oó]n|Estado de la cuesti[oó]n)/i.test(l.trim()));
- if(first<0)throw Error('Introducción de artículo no encontrada');
- const content=[];
- let lastHeading='';
- for(const line of lines.slice(first)){
-  const h=line.match(/^#{2,4}\s+(.+)\s*$/);
-  if(h) {
-   const title=h[1].replace(/\*/g,'').trim();
-   if(/^(?:Nota metodol[oó]gica|Nota de (?:control|revisi[oó]n|delimitaci[oó]n|evaluaci[oó]n|publicaci[oó]n|alcance acad[eé]mico)|Nota acad[eé]mica)/i.test(title) && /(referencias|bibliograf)/i.test(lastHeading))break;
-   if(/^(?:Nota metodol[oó]gica|Nota de (?:control|revisi[oó]n|delimitaci[oó]n|evaluaci[oó]n|publicaci[oó]n|alcance acad[eé]mico)|Nota acad[eé]mica)/i.test(title)&&content.some(x=>/^(?:#{2,4}\s+)?(?:Referencias|Bibliograf)/i.test(x.trim())))break;
-   lastHeading=title;
-  }
-  content.push(line);
- }
- const result=content.join('\n').trim();
- if(result.length<3500 || !/(?:^|\n)#{2,4}\s+(?:Referencias|Bibliograf)/im.test(result))throw Error('Artículo incompleto (cuerpo o bibliografía)');
- return result;
-}
-function firstParagraph(s){
- return s.split(/\n\s*\n/).map(x=>x.trim()).find(x=>x && !/^\*\*(Palabras clave|Keywords)\b/.test(x))?.replace(/\*\*/g,'') ?? '';
-}
-
-for(const entry of allow.articulos){
- const id=entry.id;
- if(!/^ART-\d{3}$/.test(id)||idUsed.has(id))throw Error('ID duplicado o inválido '+id);
- idUsed.add(id);
- if(entry.autorizaWeb!==true)continue;
- const matched=files.filter(n=>n.startsWith(id+' - ')&&n.endsWith(' - APROBADO.md'));
- if(matched.length!==1)throw Error('Debe existir un único manuscrito aprobado de '+id);
- const meta=entradas.get(id);
- if(!meta || !meta.estado.includes('APROBADO POR EL AUTOR'))throw Error('Falta aprobación en índice '+id);
- const source=await fs.readFile(path.join(root,matched[0]),'utf8');
- const header=source.slice(0,Math.min(source.indexOf('Resumen'),2200));
- if(!/\*\*Estado editorial:\*\*\s*APROBADO POR EL AUTOR/i.test(header))throw Error('Falta aprobación dentro del manuscrito '+id);
- const resumen=firstParagraph(extract(source,'Resumen'));
- const abstract=firstParagraph(extract(source,'Abstract'));
- const contenido=fullArticle(source);
- if(resumen.length<120 || contenido.length<3500)throw Error('Insuficiente contenido '+id);
- const refs=Array.from(new Set((contenido.match(/https?:\/\/[^\s<>)\]]+/g)||[])
-  .map(s=>s.replace(/[.,;]+$/,'')))).filter(s=>{try{const u=new URL(s);return u.protocol==='https:'}catch{return false}});
- const titulo=meta.titulo.split(':')[0].trim();
- const sourceHeading=source.split(/\r?\n/).slice(0,16).find(line=>/^##\s+/.test(line)&&!/^##\s+(?:Resumen|Abstract|Introducci[oó]n)/i.test(line));
- const subtitulo=sourceHeading?sourceHeading.replace(/^##\s+/,'').trim():meta.titulo.slice(titulo.length).replace(/^:\s*/,'').trim();
- const slug=id.toLowerCase()+'-'+anchor(titulo).slice(0,90);
- if(slugUsed.has(slug))throw Error('Slug repetido '+slug);
- slugUsed.add(slug);
- articles.push({id,slug,titulo,subtitulo,
-  resumen,abstract,contenido,referencias:refs,autor:'P. Jaider Herrera Turizo',
-  fecha:'2026-11-13',fechaEdicion:'2026-11-13',estado:'PUBLICADO EN REVISTA PROPIA',
-  integridad:hash(source),palabras:contenido.split(/\s+/).length
- });
-}
-articles.sort((a,b)=>a.id.localeCompare(b.id));
-const permitidos=allow.articulos.filter(x=>x.autorizaWeb===true).length;
-if(articles.length!==permitidos)throw Error('Cantidad inesperada ART '+articles.length+' en lugar de '+permitidos);
-const dest=path.join(web,'data','public-articles.json');
-const tmp=dest+'.tmp';
-await fs.writeFile(tmp,JSON.stringify({version:2,fuente:'Derivado verificable de ARTÍCULOS; solo aprobados y autorizados',articulos:articles},null,2)+'\n','utf8');
-await fs.rename(tmp,dest);
-console.log('REVISTA: '+articles.length+' artículos autorizados; integridad SHA256 y metadatos. '+articles.reduce((n,a)=>n+a.palabras,0)+' palabras públicas.');
+console.log("ARTICLES VERIFIED; CURRENT INDEX, REGISTER AND LOCAL SNAPSHOTS UPDATED. NO DB WRITES.");

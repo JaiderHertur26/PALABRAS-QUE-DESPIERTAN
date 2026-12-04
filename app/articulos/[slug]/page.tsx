@@ -21,7 +21,7 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
   title:a.titulo,description:excerpt,
   alternates:{canonical:"/articulos/"+a.slug},
   openGraph:{type:"article",title:a.titulo,description:excerpt,locale:"es_CO",
-   authors:[a.autor],publishedTime:a.fecha,images:[a.imagen?{url:a.imagen,width:1254,height:1254,alt:a.titulo}:{url:"/identidad/cruz-fondo.png",width:1024,height:1536}]},
+   authors:[a.autor],publishedTime:a.fecha,images:[a.imagen?{url:a.imagen,width:1024,height:1536,alt:a.titulo}:{url:"/identidad/cruz-fondo.png",width:1024,height:1536}]},
   robots:{index:true,follow:true}
  };
 }
@@ -60,7 +60,7 @@ export default async function Articulo({params}:{params:Promise<{slug:string}>})
       <div className="research-article-jump"><a className="button-gold" href="#lectura-articulo">Comenzar a leer ↓</a><a className="button-outline" href="#indice-articulo">Ver índice ↓</a></div>
      </div>
      {a.imagen&&<figure className="research-article-cover">
-      <Image src={a.imagen} alt={"Imagen editorial original del artículo "+a.titulo} width={1254} height={1254} priority fetchPriority="high" sizes="(max-width:420px) 90vw, (max-width:760px) 420px, 35vw"/>
+      <Image src={a.imagen} alt={"Imagen editorial original del artículo "+a.titulo} width={1024} height={1536} priority fetchPriority="high" sizes="(max-width:420px) 90vw, (max-width:760px) 420px, 35vw"/>
       <figcaption>Tarjeta gráfica original · {a.id}</figcaption>
      </figure>}
     </div>

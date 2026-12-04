@@ -27,21 +27,16 @@ test("la clave de escritura no se filtra al navegador",()=>{
  assert.match(source("lib/supabase/server.ts"),/sb_secret_/);
 });
 
-test("la semilla contiene solamente hilos vigentes y autorizados",()=>{
- const messages=JSON.parse(source("data/site-content.json")).mensajes;
- const articles=JSON.parse(source("data/public-articles.json")).articulos;
- const permits=JSON.parse(source("data/article-publication-allowlist.json")).articulos;
- const allowed=new Set(permits.filter(x=>x.autorizaWeb===true).map(x=>x.id));
- const permitted=articles.filter(a=>allowed.has(a.id)&&a.estado==="PUBLICADO EN REVISTA PROPIA");
- const topics=JSON.parse(source("data/testimony-topics.json"));
- const ids=[...seed.matchAll(/\('(?:mensaje|articulo|tema)',\s*'([^']+)',/g)].map(x=>x[1]);
- const expected=[...messages.map(m=>m.slug),...permitted.map(a=>a.slug),...topics.map(t=>t.slug)];
- assert.equal(ids.length,expected.length);
- assert.equal(new Set(ids).size,ids.length);
- assert.deepEqual(new Set(ids),new Set(expected));
- assert.match(seed,/update public\.discussion_subjects set enabled=false/);
- assert.equal((seed.match(/,\s*true\)/g)??[]).length,expected.length,"Cada pieza pública debe tener una conversación configurada");
- assert.equal((seed.match(/,\s*false\)/g)??[]).length,0,"No deben quedar hilos públicos pendientes de activar");
+test("la semilla consulta únicamente contenidos vigentes y aprobados al ejecutarse",()=>{
+ assert.match(seed,/from public\.editorial_items where kind in \('mensaje','articulo','tema'\) and approved_by_author is true/);
+ assert.match(seed,/state='published' or \(state='scheduled' and scheduled_at<=now\(\)\)/);
+ assert.match(seed,/update public\.discussion_subjects s set enabled=false/);
+ assert.match(seed,/not exists \(select 1 from public\.editorial_items e where e.kind=s.kind and e.slug=s.subject_id/);
+ assert.match(seed,/e.approved_by_author is true/);
+ assert.match(seed,/e.scheduled_at<=now\(\)/);
+ assert.match(seed,/on conflict\(kind,subject_id\) do update/);
+ const generator=source("scripts/generate-community-seed.mjs");
+ assert.doesNotMatch(generator,/createClient|SUPABASE_SECRET_KEY|execute_sql/);
 });
 
 test("la auditoría PostgreSQL se registra con la decisión en la misma transacción",()=>{

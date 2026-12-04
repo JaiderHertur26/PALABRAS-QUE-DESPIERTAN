@@ -18,10 +18,10 @@ import path from "node:path";
 import {fileURLToPath} from "node:url";
 
 const web=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"..");
-const raiz=path.resolve(web,"..");
+const raiz=path.resolve(web,"..","..","..");
 const maestro=path.join(raiz,"MENSAJES");
 const carpetaPublica=path.join(web,"public");
-const origenGraficos=path.join(maestro,"IDENTIDAD EDITORIAL","RECURSOS GRAFICOS");
+const origenGraficos=path.join(raiz,"IDENTIDAD EDITORIAL","ORIGINALES_INALTERABLES");
 const assets=[
  ["FONDO_OFICIAL_CRUZ_DORADA.png","identidad/cruz-fondo.png","3ceb3342f306e0872cca6cb0edcffe661f498f35d5f10da0e296748bf6b2029b"],
  ["PORTADA_OFICIAL_PALABRAS_QUE_DESPIERTAN.png","identidad/portada-oficial.png","259001b1803576f4c4cf7b7b5a0aa7a05c192b1a782468fe78501062f6d646d8"]

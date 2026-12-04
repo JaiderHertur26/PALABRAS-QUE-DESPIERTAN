@@ -1,41 +1,21 @@
-/**
- * Publica las rutas de conversación autorizadas en la base DEDICADA.
- * Solo genera SQL revisable; NUNCA ejecuta conexiones o cambios remotos.
- */
+/** Generates reviewable SQL only; never opens a DB connection. */
 import fs from "node:fs/promises";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"..");
-const [{mensajes},temas,publicArticles,allowlist]=await Promise.all([
- fs.readFile(path.join(root,"data/site-content.json"),"utf8").then(JSON.parse),
- fs.readFile(path.join(root,"data/testimony-topics.json"),"utf8").then(JSON.parse),
- fs.readFile(path.join(root,"data/public-articles.json"),"utf8").then(JSON.parse),
- fs.readFile(path.join(root,"data/article-publication-allowlist.json"),"utf8").then(JSON.parse)
-]);
-const allowed=new Set(allowlist.articulos.filter(a=>a.autorizaWeb===true).map(a=>a.id));
-const articles=publicArticles.articulos.filter(a=>allowed.has(a.id)&&a.estado==="PUBLICADO EN REVISTA PROPIA");
-const rows=[
- ...mensajes.map(m=>["mensaje",m.slug,m.titulo]),
- ...temas.map(t=>["tema",t.slug,t.titulo]),
- ...articles.map(a=>["articulo",a.slug,a.titulo])
-];
-const ids=new Set(rows.map(x=>x[0]+":"+x[1]));
-if(ids.size!==rows.length)throw new Error("Temas de discusión duplicados.");
-function sql(s){return "'"+s.replace(/'/g,"''")+"'";}
 const activate=process.env.ACTIVATE_COMMUNITY!=="false";
-const values=rows.map(r=>" ("+r.map(sql).join(", ")+", "+(activate?"true":"false")+")").join(",\n");
-const migration=[
- "-- GENERADO AUTOMÁTICAMENTE. Revise antes de ejecutar en Supabase DEDICADO.",
- "-- Sólo registra hilos para publicaciones aprobadas y temas propuestos.",
- "-- Estado habilitado: "+(activate?"SÍ (revisar aprobación antes de aplicar)":"NO, protección previa al lanzamiento"),
+const eligibility="kind in ('mensaje','articulo','tema') and approved_by_author is true and (state='published' or (state='scheduled' and scheduled_at<=now()))";
+const sql=[
+ "-- GENERADO AUTOMÁTICAMENTE. Proyecto exclusivo PalabrasQueDespiertan. Revisar antes de aplicar.",
+ "-- Elegibilidad calculada en la base editorial al ejecutar; no se habilitan borradores ni fechas futuras.",
  "begin;",
- "update public.discussion_subjects set enabled=false;",
- "insert into public.discussion_subjects(kind,subject_id,title,enabled) values",
- values,
+ "update public.discussion_subjects s set enabled=false",
+ "where s.kind in ('mensaje','articulo','tema') and not exists (select 1 from public.editorial_items e where e.kind=s.kind and e.slug=s.subject_id and "+eligibility.replaceAll("kind","e.kind").replaceAll("approved_by_author","e.approved_by_author").replaceAll("state=","e.state=").replaceAll("scheduled_at","e.scheduled_at")+");",
+ "insert into public.discussion_subjects(kind,subject_id,title,enabled)",
+ "select kind,slug,title,"+(activate?"true":"false")+" from public.editorial_items where "+eligibility,
  "on conflict(kind,subject_id) do update set title=excluded.title, enabled=excluded.enabled;",
  "commit;",
  ""
 ].join("\n");
-const out=path.join(root,"database","community-seed.sql");
-await fs.writeFile(out,migration,"utf8");
-console.log("SEMILLA DE COMUNIDAD: "+mensajes.length+" mensajes, "+articles.length+" artículos, "+temas.length+" temas = "+rows.length+" hilos. Habilitados: "+(activate?"SÍ":"NO")+". No se aplicó a ninguna base de datos.");
+await fs.writeFile(path.join(root,"database/community-seed.sql"),sql,"utf8");
+console.log("Semilla SQL generada; no se ejecutó en Supabase.");

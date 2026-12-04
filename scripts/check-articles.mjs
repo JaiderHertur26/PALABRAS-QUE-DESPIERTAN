@@ -8,7 +8,7 @@ import {createHash} from "node:crypto";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
 const web=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"..");
-const root=path.resolve(web,"..");
+const root=path.resolve(web,"..","..","..");
 const source=path.join(root,"ARTÍCULOS");
 const data=JSON.parse(await fs.readFile(path.join(web,"data","public-articles.json"),"utf8"));
 const allow=JSON.parse(await fs.readFile(path.join(web,"data","article-publication-allowlist.json"),"utf8"));
@@ -22,7 +22,7 @@ for(const a of data.articulos){
  if(!a.slug.startsWith(a.id.toLowerCase()+"-")||slugs.has(a.slug))bad("slug inválido o duplicado "+a.id);
  slugs.add(a.slug);
  if(a.autor!=="P. Jaider Herrera Turizo"||a.estado!=="PUBLICADO EN REVISTA PROPIA")bad("atribución o estado incorrecto "+a.id);
- if(!a.titulo||a.resumen.length<120||a.contenido.length<3500||!/(?:^|\n)#{2,4}\s+(?:Referencias|Bibliograf)/im.test(a.contenido))bad("contenido incompleto "+a.id);
+ if(!a.titulo||a.resumen.length<120||a.contenido.length<3500||!/(?:^|\n)#{2,4}\s+(?:Referencias|Bibliograf|Fuentes)/im.test(a.contenido))bad("contenido incompleto "+a.id);
  if(!/^[a-f0-9]{64}$/.test(a.integridad)||!Number.isInteger(a.palabras)||a.palabras<500)bad("integridad o extensión incorrecta "+a.id);
  if(!Array.isArray(a.referencias)||a.referencias.some(x=>{try{return new URL(x).protocol!=="https:"}catch{return true}}))bad("URL insegura "+a.id);
  if(a.contenido.includes("D:\\")||a.contenido.includes("C:\\")||a.contenido.includes("CONTROL DE FUENTES"))bad("ruta interna o metadatos editoriales filtrados "+a.id);

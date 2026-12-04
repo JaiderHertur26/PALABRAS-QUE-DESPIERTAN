@@ -155,3 +155,8 @@
 
 /* Saltos de índice inmediatos en investigaciones largas; el resto del sitio conserva su desplazamiento suave. */
 @media screen{html:has(.research-article){scroll-behavior:auto}}
+
+.research-cycle{margin:2.25rem 0 3.8rem}
+.research-cycle-lead{font-family:var(--serif);font-size:1.1rem;line-height:1.75;color:var(--muted);max-width:830px;margin:0 0 1.6rem}
+.research-cycle .research-section-top h2{font-size:clamp(1.6rem,2.7vw,2.5rem)}
+@media(max-width:700px){.research-cycle{margin:1.75rem 0 2.7rem}.research-cycle .research-section-top{align-items:start;flex-direction:column;gap:.2rem}.research-cycle .research-section-top>span{white-space:normal;letter-spacing:.04em}}

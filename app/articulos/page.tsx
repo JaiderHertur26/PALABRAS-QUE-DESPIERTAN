@@ -3,6 +3,7 @@ import Image from "next/image";
 import type {Metadata} from "next";
 import {Breadcrumbs} from "@/components/Breadcrumbs";
 import {publicArticulos} from "@/lib/editorial-live";
+import {agruparCiclos} from "@/lib/article-cycles";
 import {ArticleTopicBadges} from "@/components/ArticleTopicBadges";
 import {temasDeArticulo,temasEditoriales} from "@/lib/editorial-topics";
 
@@ -16,6 +17,7 @@ export const metadata:Metadata={
 export const dynamic="force-dynamic";
 export default async function Articulos(){
  const ordenados=[...await publicArticulos()].sort((a,b)=>a.id.localeCompare(b.id));
+ const ciclos=agruparCiclos(ordenados);
  const destacado=[...ordenados].sort((a,b)=>b.fecha.localeCompare(a.fecha)||b.id.localeCompare(a.id))[0];
  const temasVisibles=temasEditoriales.filter(t=>ordenados.some(a=>temasDeArticulo(a).includes(t.id)));
  return <div className="shell research-library">
@@ -40,13 +42,16 @@ export default async function Articulos(){
   </nav>}
   <section id="articulos-publicados" aria-labelledby="library-title">
    <div className="research-section-top"><h2 id="library-title">Cuadernos de investigación</h2><span>ART-001 — ART-{ordenados.at(-1)?.id.replace("ART-","")||"000"}</span></div>
-   <div className="research-library-grid">
-    {ordenados.map((a,i)=><article className="research-card" key={a.slug}>
+   {ciclos.map(ciclo=><section key={ciclo.id} id={ciclo.id} aria-labelledby={ciclo.id+"-titulo"} className="research-cycle">
+    <div className="research-section-top"><h2 id={ciclo.id+"-titulo"}>{ciclo.titulo}</h2><span>{ciclo.ejes}</span></div>
+    <p className="research-cycle-lead">{ciclo.descripcion}</p>
+    <div className="research-library-grid">
+    {ciclo.articulos.map(a=><article className="research-card" key={a.slug}>
      {a.imagen&&<Link className="research-card-cover" href={"/articulos/"+a.slug} aria-label={"Ver el artículo "+a.titulo}>
-      <Image src={a.imagen} alt={"Tarjeta gráfica original de "+a.titulo} width={1254} height={1254} sizes="(max-width:510px) calc(100vw - 5rem), (max-width:1020px) 28vw, 15vw" loading="lazy"/>
+      <Image src={a.imagen} alt={"Tarjeta gráfica original de "+a.titulo} width={1024} height={1536} sizes="(max-width:510px) calc(100vw - 5rem), (max-width:1020px) 28vw, 15vw" loading="lazy"/>
      </Link>}
      <div className="research-card-content">
-      <span className="research-card-number">{String(i+1).padStart(2,"0")}</span>
+      <span className="research-card-number">{String(Number(a.id.slice(4))).padStart(2,"0")}</span>
       <p className="eyebrow">{a.id} · INVESTIGACIÓN TEOLÓGICA</p>
       <h3><Link href={"/articulos/"+a.slug}>{a.titulo}</Link></h3>
       <ArticleTopicBadges articulo={a} limit={2}/>
@@ -55,7 +60,8 @@ export default async function Articulos(){
       <div className="research-card-footer"><span>{Math.max(1,Math.round((a.palabras||0)/230))} min de lectura</span><Link href={"/articulos/"+a.slug}>Leer investigación ↗</Link></div>
      </div>
     </article>)}
-   </div>
+    </div>
+   </section>)}
   </section>
   <aside className="research-library-note"><p>Una misma investigación puede inspirar mensajes breves, pero los dos formatos tienen sus propios procesos editoriales. Las referencias se ofrecen en cada artículo para que el lector pueda contrastar las fuentes.</p></aside>
  </div>;
