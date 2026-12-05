@@ -3,7 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import {Breadcrumbs} from "@/components/Breadcrumbs";
 import {SectionIntro} from "@/components/SectionIntro";
-export const metadata:Metadata={title:"Teología",description:"Fundamento bíblico, doctrina católica y reflexión: el espacio de investigación de Palabras que despiertan."};
+export const metadata:Metadata={alternates:{canonical:"/teologia"},title:"Teología",description:"Fundamento bíblico, doctrina católica y reflexión: el espacio de investigación de Palabras que despiertan."};
 export default function Teologia(){
  return <section className="shell content-page">
   <Breadcrumbs items={[{texto:"Teología"}]}/>

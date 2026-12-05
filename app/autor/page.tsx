@@ -4,7 +4,7 @@ import Link from "next/link";
 import {Breadcrumbs} from "@/components/Breadcrumbs";
 import {SectionIntro} from "@/components/SectionIntro";
 import {autor} from "@/lib/editorial";
-export const metadata:Metadata={title:"Sobre el autor",description:`${autor}, responsable editorial de Palabras que despiertan.`};
+export const metadata:Metadata={alternates:{canonical:"/autor"},title:"Sobre el autor",description:`${autor}, responsable editorial de Palabras que despiertan.`};
 export default function Autor(){
  return <section className="shell content-page">
   <Breadcrumbs items={[{texto:"Sobre el autor"}]}/>

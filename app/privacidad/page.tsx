@@ -2,7 +2,7 @@ import type {Metadata} from "next";
 import {Breadcrumbs} from "@/components/Breadcrumbs";
 import {SectionIntro} from "@/components/SectionIntro";
 
-export const metadata:Metadata={title:"Privacidad y protección de datos",description:"Tratamiento de datos y derechos de los lectores de Palabras que despiertan."};
+export const metadata:Metadata={alternates:{canonical:"/privacidad"},title:"Privacidad y protección de datos",description:"Tratamiento de datos y derechos de los lectores de Palabras que despiertan."};
 export default function Privacidad(){
  return <section className="shell content-page narrow">
   <Breadcrumbs items={[{texto:"Privacidad"}]}/>

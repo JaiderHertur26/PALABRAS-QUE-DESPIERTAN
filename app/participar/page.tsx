@@ -4,7 +4,7 @@ import {Breadcrumbs} from "@/components/Breadcrumbs";
 import {SectionIntro} from "@/components/SectionIntro";
 import {AuthPanel} from "@/components/community/AuthPanel";
 import {avisoTestimonios,reglasParticipacion} from "@/lib/community/rules";
-export const metadata:Metadata={title:"Normas de participación",description:"Cómo comentar, responder y compartir testimonios con respeto y seguridad."};
+export const metadata:Metadata={alternates:{canonical:"/participar"},title:"Normas de participación",description:"Cómo comentar, responder y compartir testimonios con respeto y seguridad."};
 export default function Participar(){
  return <section className="shell content-page participate-page">
   <Breadcrumbs items={[{texto:"Participar"}]}/>

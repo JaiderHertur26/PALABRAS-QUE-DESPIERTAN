@@ -4,7 +4,7 @@ import {temporadas,etiquetaEstado} from "@/lib/editorial";
 import {publicMensajes} from "@/lib/editorial-live";
 import {Breadcrumbs} from "@/components/Breadcrumbs";
 import {SectionIntro} from "@/components/SectionIntro";
-export const metadata:Metadata={title:"Temporadas",description:"Temporadas con mensajes publicados en Palabras que despiertan."};
+export const metadata:Metadata={alternates:{canonical:"/temporadas"},title:"Temporadas",description:"Temporadas con mensajes publicados en Palabras que despiertan."};
 export const dynamic="force-dynamic";
 export default async function Temporadas() {
  const messages=await publicMensajes();

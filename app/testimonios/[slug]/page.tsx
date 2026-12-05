@@ -8,7 +8,8 @@ import {avisoTestimonios} from "@/lib/community/rules";
 export const dynamic="force-dynamic";
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}):Promise<Metadata>{
  const {slug}=await params;const t=(await publicTemas()).find(x=>x.slug===slug);
- return {title:t?.titulo??"Tema no disponible",description:t?.subtitulo};
+ if(!t)return {title:"Tema no disponible",robots:{index:false,follow:false}};
+ return {title:t.titulo,description:t.subtitulo,alternates:{canonical:"/testimonios/"+t.slug}};
 }
 export default async function Tema({params}:{params:Promise<{slug:string}>}){
  const {slug}=await params;const t=(await publicTemas()).find(x=>x.slug===slug);if(!t)notFound();

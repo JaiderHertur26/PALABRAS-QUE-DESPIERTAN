@@ -1,7 +1,7 @@
 import type {Metadata} from "next";
 import {Breadcrumbs} from "@/components/Breadcrumbs";
 import {SectionIntro} from "@/components/SectionIntro";
-export const metadata:Metadata={title:"Contacto",description:"Contacto de la revista Palabras que despiertan.",robots:{index:true,follow:true}};
+export const metadata:Metadata={alternates:{canonical:"/contacto"},title:"Contacto",description:"Contacto de la revista Palabras que despiertan.",robots:{index:true,follow:true}};
 export default function Contacto(){
  return <section className="shell content-page narrow">
   <Breadcrumbs items={[{texto:"Contacto"}]}/>

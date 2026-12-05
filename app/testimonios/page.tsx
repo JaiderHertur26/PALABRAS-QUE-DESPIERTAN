@@ -4,7 +4,7 @@ import {Breadcrumbs} from "@/components/Breadcrumbs";
 import {SectionIntro} from "@/components/SectionIntro";
 import {publicTemas} from "@/lib/editorial-live";
 import {avisoTestimonios} from "@/lib/community/rules";
-export const metadata:Metadata={title:"Testimonios",description:"Testimonios y diálogo desde la fe católica, en temas de oración, confianza, perdón, esperanza y servicio."};
+export const metadata:Metadata={alternates:{canonical:"/testimonios"},title:"Testimonios",description:"Testimonios y diálogo desde la fe católica, en temas de oración, confianza, perdón, esperanza y servicio."};
 export const dynamic="force-dynamic";
 export default async function Testimonios(){
  const temas=await publicTemas();

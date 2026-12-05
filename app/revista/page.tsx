@@ -5,7 +5,7 @@ import {autor,temporadas} from "@/lib/editorial";
 import {publicArticulos,publicTemas,publicMensajes} from "@/lib/editorial-live";
 import {MessageCard} from "@/components/MessageCard";
 import {Breadcrumbs} from "@/components/Breadcrumbs";
-export const metadata:Metadata={
+export const metadata:Metadata={alternates:{canonical:"/revista"},
  title:"Revista teológica",description:"Revista de publicación y reflexión teológica: mensajes, investigaciones y testimonios de Palabras que despiertan."
 };
 

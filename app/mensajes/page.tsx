@@ -8,7 +8,7 @@ import { ArchiveFilters } from "@/components/ArchiveFilters";
 import { MessageCard } from "@/components/MessageCard";
 import { SectionIntro } from "@/components/SectionIntro";
 
-export const metadata: Metadata = { title: "Mensajes", description: "Archivo público de reflexiones de Palabras que despiertan." };
+export const metadata: Metadata = {alternates:{canonical:"/mensajes"}, title: "Mensajes", description: "Archivo público de reflexiones de Palabras que despiertan." };
 type Parametros = {q?:string; temporada?:string; serie?:string; orden?:string};
 export const dynamic="force-dynamic";
 export default async function Mensajes({searchParams}: {searchParams: Promise<Parametros>}) {

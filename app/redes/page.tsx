@@ -5,7 +5,7 @@ import {SectionIntro} from "@/components/SectionIntro";
 import {SocialIcon} from "@/components/SocialLinks";
 import {socialAccounts} from "@/lib/social";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = {alternates:{canonical:"/redes"},
   title: "Redes sociales",
   description: "Accede a las cuentas oficiales de Palabras que despiertan en Facebook e Instagram."
 };

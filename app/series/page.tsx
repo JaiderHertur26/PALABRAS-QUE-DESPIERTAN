@@ -5,7 +5,7 @@ import {publicMensajes} from "@/lib/editorial-live";
 import {Breadcrumbs} from "@/components/Breadcrumbs";
 import {SectionIntro} from "@/components/SectionIntro";
 
-export const metadata:Metadata={title:"Series",description:"Itinerarios temáticos del plan editorial de Palabras que despiertan."};
+export const metadata:Metadata={alternates:{canonical:"/series"},title:"Series",description:"Itinerarios temáticos del plan editorial de Palabras que despiertan."};
 export const dynamic="force-dynamic";
 export default async function Series() {
  const messages=await publicMensajes();
