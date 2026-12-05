@@ -9,19 +9,33 @@ import {publicArticulo,publicArticulosIndice,publicMensajes} from "@/lib/editori
 import {ArticleReadingTools} from "@/components/ArticleReadingTools";
 import {EditorialConnections} from "@/components/EditorialConnections";
 import {ArticleTopicBadges} from "@/components/ArticleTopicBadges";
+import {temasDeArticulo,temaPorId} from "@/lib/editorial-topics";
 
 export const dynamic="force-dynamic";
+const articleSite="https://www.palabrasquedespiertan.online";
+function articleImage(a:{imagen?:string}){
+ return new URL(a.imagen||"/identidad/cruz-fondo.png",articleSite).href;
+}
+function articleModified(a:{fecha:string;fechaEdicion:string}){
+ const t=Date.parse(a.fechaEdicion+"T00:00:00Z");
+ return Number.isFinite(t)&&t<=Date.now()&&a.fechaEdicion>=a.fecha?a.fechaEdicion:a.fecha;
+}
 
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}):Promise<Metadata>{
  const {slug}=await params;
  const a=await publicArticulo(slug);
  if(!a)return {title:"Artículo no disponible",robots:{index:false}};
- const excerpt=a.resumen.slice(0,160);
+ const excerpt=a.resumen.replace(/\s+/g," ").trim().slice(0,160);
+ const canonical=articleSite+"/articulos/"+a.slug;
+ const image=articleImage(a);
+ const tags=temasDeArticulo(a).map(id=>temaPorId(id).nombre);
  return {
   title:a.titulo,description:excerpt,
-  alternates:{canonical:"/articulos/"+a.slug},
+  alternates:{canonical},authors:[{name:a.autor,url:articleSite+"/autor"}],
   openGraph:{type:"article",title:a.titulo,description:excerpt,locale:"es_CO",
-   authors:[a.autor],publishedTime:a.fecha,images:[a.imagen?{url:a.imagen,width:1024,height:1536,alt:a.titulo}:{url:"/identidad/cruz-fondo.png",width:1024,height:1536}]},
+   url:canonical,siteName:"Palabras que despiertan",authors:[articleSite+"/autor"],
+   publishedTime:a.fecha,modifiedTime:articleModified(a),tags,images:[{url:image,alt:a.titulo}]},
+  twitter:{card:"summary_large_image",title:a.titulo,description:excerpt,images:[image]},
   robots:{index:true,follow:true}
  };
 }
@@ -38,11 +52,12 @@ export default async function Articulo({params}:{params:Promise<{slug:string}>})
  const schema={
   "@context":"https://schema.org","@type":"Article",headline:a.titulo,
   description:a.resumen,articleSection:"Teología católica",inLanguage:"es-CO",
-  author:{"@type":"Person",name:a.autor},
-  publisher:{"@type":"Organization",name:"Palabras que despiertan"},
-  datePublished:a.fecha,dateModified:a.fecha,
+  author:{"@type":"Person",name:a.autor,url:articleSite+"/autor"},
+  publisher:{"@type":"Organization",name:"Palabras que despiertan",url:articleSite+"/"},
+  datePublished:a.fecha,dateModified:articleModified(a),
   mainEntityOfPage:{"@type":"WebPage","@id":"https://www.palabrasquedespiertan.online/articulos/"+a.slug},
-  image:a.imagen||"/identidad/cruz-fondo.png",
+  image:articleImage(a),url:articleSite+"/articulos/"+a.slug,
+  keywords:temasDeArticulo(a).map(id=>temaPorId(id).nombre),
   isAccessibleForFree:true
  };
  return <article className="research-article">
