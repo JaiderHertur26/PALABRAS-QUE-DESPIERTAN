@@ -3,6 +3,7 @@ import {autor,descripcion,etiquetaEstado,temporadas,fechaDePublicacion} from "@/
 import {publicInicio} from "@/lib/editorial-live";
 
 export const dynamic="force-dynamic";
+export const metadata={alternates:{canonical:"https://www.palabrasquedespiertan.online/",types:{"application/rss+xml":"/feed.xml"}}};
 export default async function Inicio(){
  const {articulos,temas,mensajes}=await publicInicio();
  const recientes=[...articulos].sort((a,b)=>b.fecha.localeCompare(a.fecha)||b.id.localeCompare(a.id));

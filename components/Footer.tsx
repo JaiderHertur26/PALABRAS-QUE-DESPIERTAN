@@ -20,6 +20,7 @@ export function Footer(){
     <a href="/teologia">Fundamento teológico</a>
     <a href="/autor">Sobre el autor</a>
     <a href="/contacto">Contacto</a>
+    <a href="https://www.teologiafeyrazon.online/cursos/index.html">Cursos gratuitos de teología</a>
    </nav></div>
    <div><h2>Información</h2><nav aria-label="Información del sitio">
     <a href="/redes">Redes sociales</a>
