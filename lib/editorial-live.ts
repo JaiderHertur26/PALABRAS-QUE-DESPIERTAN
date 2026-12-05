@@ -1,3 +1,4 @@
+import {buildTransversal,transversalCodes,type TransversalRow} from "@/lib/transversal";
 import "server-only";
 import {cache} from "react";
 import {createClient} from "@supabase/supabase-js";
@@ -159,4 +160,15 @@ export const publicArticulosIndice=cache(async():Promise<ArticuloIndice[]>=>{
   .select("slug,code,title,state,scheduled_at").eq("kind","articulo");
  if(error)throw Error("No se pudo verificar el índice de artículos: "+error.code);
  return (data||[]).filter(effective).map(row=>({id:row.code,slug:row.slug,titulo:row.title}));
+});
+
+/* Piloto PMIE: la consulta es mínima y nunca importa el inventario interno. */
+export const publicTransversalIndex=cache(async()=>{
+ const now=Date.now();
+ const {data,error}=await admin().from("editorial_items")
+  .select("kind,code,slug,title,approved_by_author,state,scheduled_at")
+  .eq("approved_by_author",true).in("code",transversalCodes)
+  .or("state.eq.published,and(state.eq.scheduled,scheduled_at.lte."+new Date(now).toISOString()+")");
+ if(error)return [];
+ return buildTransversal((data??[]) as TransversalRow[],now);
 });

@@ -21,6 +21,6 @@ test("Solo se muestran los ciclos con artículos visibles; no se inventan artíc
  assert.equal(group([]).length,0);
  assert.equal(group(items(51)).flatMap(c=>c.articulos).length,51);
  const page=fs.readFileSync(new URL("../app/articulos/page.tsx",import.meta.url),"utf8");
- assert.match(page,/await publicArticulos\(\)/);
+ assert.match(page,/const \[publicados,itinerarios\]=await Promise\.all\(\[publicArticulos\(\),publicTransversalIndex\(\)\]\);\s*const ordenados=\[\.\.\.publicados\]\.sort/);
  assert.match(page,/agruparCiclos\(ordenados\)/);
 });

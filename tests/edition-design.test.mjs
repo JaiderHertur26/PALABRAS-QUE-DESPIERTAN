@@ -17,7 +17,7 @@ test("Portada y revista utilizan contenido público vigente y no fechas futuras"
 });
 test("Biblioteca sin segundo landmark main, lectura destacada y portadas completas",()=>{
  const a=read("app/articulos/page.tsx"),css=read("app/edition.css");
- assert.doesNotMatch(a,/<main\b/);assert.match(a,/await publicArticulos\(\)/);assert.match(a,/library-feature/);
+ assert.doesNotMatch(a,/<main\b/);assert.match(a,/const \[publicados,itinerarios\]=await Promise\.all\(\[publicArticulos\(\),publicTransversalIndex\(\)\]\);\s*const ordenados=\[\.\.\.publicados\]\.sort/);assert.match(a,/library-feature/);
  assert.match(css,/\.research-library \.research-card-cover img\{[^}]*object-fit:contain/);
 });
 

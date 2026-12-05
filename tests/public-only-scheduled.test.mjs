@@ -49,7 +49,10 @@ test("Portadas originales de artículos: biblioteca, ficha, SEO y privacidad seg
  const guard=read("proxy.ts");
  assert.match(library,/research-card-cover/);
  assert.match(article,/research-article-cover/);
- assert.match(article,/a\.imagen\?\{url:a\.imagen,width:1024,height:1536/);
+ assert.match(article,/return new URL\(a\.imagen\|\|"\/identidad\/cruz-fondo\.png",articleSite\)\.href/);
+ assert.match(article,/const image=articleImage\(a\)/);
+ assert.match(article,/images:\[\{url:image,alt:a\.titulo\}\]/);
+ assert.match(article,/<Image src=\{a\.imagen\}[^>]*width=\{1024\} height=\{1536\}/);
  assert.match(guard,/articleCover/);
  assert.match(guard,/\.eq\("cover_url",assetPath\)/);
  assert.match(guard,/\.eq\("code","ART-"\+articleCover\[1\]\)/);

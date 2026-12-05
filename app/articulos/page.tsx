@@ -2,7 +2,9 @@ import Link from "next/link";
 import Image from "next/image";
 import type {Metadata} from "next";
 import {Breadcrumbs} from "@/components/Breadcrumbs";
-import {publicArticulos} from "@/lib/editorial-live";
+import {publicArticulos,publicTransversalIndex} from "@/lib/editorial-live";
+import {TransversalIndex} from "@/components/TransversalIndex";
+import "./transversal.css";
 import {agruparCiclos} from "@/lib/article-cycles";
 import {ArticleTopicBadges} from "@/components/ArticleTopicBadges";
 import {temasDeArticulo,temasEditoriales} from "@/lib/editorial-topics";
@@ -16,7 +18,8 @@ export const metadata:Metadata={
 
 export const dynamic="force-dynamic";
 export default async function Articulos(){
- const ordenados=[...await publicArticulos()].sort((a,b)=>a.id.localeCompare(b.id));
+ const [publicados,itinerarios]=await Promise.all([publicArticulos(),publicTransversalIndex()]);
+ const ordenados=[...publicados].sort((a,b)=>a.id.localeCompare(b.id));
  const ciclos=agruparCiclos(ordenados);
  const destacado=[...ordenados].sort((a,b)=>b.fecha.localeCompare(a.fecha)||b.id.localeCompare(a.id))[0];
  const temasVisibles=temasEditoriales.filter(t=>ordenados.some(a=>temasDeArticulo(a).includes(t.id)));
@@ -40,6 +43,7 @@ export default async function Articulos(){
    <span>EXPLORAR POR TEMA</span>
    {temasVisibles.map(t=><Link key={t.id} href={"/buscar?tipo=articulos&tema="+t.id}>{t.nombre}</Link>)}
   </nav>}
+  <TransversalIndex paths={itinerarios}/>
   <section id="articulos-publicados" aria-labelledby="library-title">
    <div className="research-section-top"><h2 id="library-title">Cuadernos de investigación</h2><span>ART-001 — ART-{ordenados.at(-1)?.id.replace("ART-","")||"000"}</span></div>
    {ciclos.map(ciclo=><section key={ciclo.id} id={ciclo.id} aria-labelledby={ciclo.id+"-titulo"} className="research-cycle">
