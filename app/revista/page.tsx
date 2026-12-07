@@ -4,6 +4,8 @@ import type {Metadata} from "next";
 import {autor,temporadas} from "@/lib/editorial";
 import {publicArticulos,publicTemas,publicMensajes} from "@/lib/editorial-live";
 import {MessageCard} from "@/components/MessageCard";
+import {publicVideos} from "@/lib/videoteca";
+import {VideoCard} from "@/components/VideoCard";
 import {Breadcrumbs} from "@/components/Breadcrumbs";
 export const metadata:Metadata={alternates:{canonical:"/revista"},
  title:"Revista teológica",description:"Revista de publicación y reflexión teológica: mensajes, investigaciones y testimonios de Palabras que despiertan."
@@ -12,6 +14,7 @@ export const metadata:Metadata={alternates:{canonical:"/revista"},
 export const dynamic="force-dynamic";
 export default async function Revista(){
  const [articulos,temas,mensajes]=await Promise.all([publicArticulos(),publicTemas(),publicMensajes()]);
+ const videos=await publicVideos(3).catch(()=>[]);
  const mensaje=mensajes[0];
  const recientes=[...articulos].sort((a,b)=>b.fecha.localeCompare(a.fecha)||b.id.localeCompare(a.id));
  const portada=recientes[0];
@@ -57,6 +60,7 @@ export default async function Revista(){
    </div>
   </section>
 
+  <section className="shell magazine-section pqd-mag-video" aria-labelledby="mag-videos"><div className="magazine-section-heading"><div><p className="eyebrow">REFLEXIONES AUDIOVISUALES</p><h2 id="mag-videos">Un minuto de profundidad</h2></div><a className="text-link" href="/videoteca">Videoteca →</a></div>{videos.length?<div className="pqd-video-grid">{videos.map(v=><VideoCard key={v.reflection_date} video={v}/>)}</div>:<p>Un espacio para escuchar y contemplar la Palabra. <a className="inline-link" href="/videoteca">Explorar la videoteca</a>.</p>}</section>
   <section className="magazine-academic" aria-labelledby="mag-articles">
    <div className="shell magazine-academic-inner">
     <div className="magazine-section-heading"><div><p className="eyebrow">CUADERNOS DE INVESTIGACIÓN</p><h2 id="mag-articles">Teología con fundamento</h2></div><Link className="text-link" href="/articulos">Abrir biblioteca ↗</Link></div>

@@ -11,6 +11,7 @@ export default async function Moderacion(){
  return <section className="shell content-page">
   <p className="eyebrow">ÁREA INTERNA · ACCESO RESTRINGIDO</p><h1>Centro de moderación editorial</h1>
   <p className="lead">Las participaciones de usuarios con correo verificado se publican directamente. Desde aquí podrás atender reportes, retirar contenidos indebidos y consultar las decisiones editoriales con prudencia.</p>
+  <p><a className="button-gold" href="/moderacion/videoteca">Gestionar videoteca</a></p>
   <ModerationConsole/>
  </section>;
 }

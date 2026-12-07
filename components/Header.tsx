@@ -5,6 +5,7 @@ const principal=[
  {titulo:"Inicio",href:"/"},
  {titulo:"Revista",href:"/revista"},
  {titulo:"Mensajes",href:"/mensajes"},
+ {titulo:"Videoteca",href:"/videoteca"},
  {titulo:"Artículos",href:"/articulos"},
  {titulo:"Testimonios",href:"/testimonios"},
  {titulo:"Sobre el autor",href:"/autor"}

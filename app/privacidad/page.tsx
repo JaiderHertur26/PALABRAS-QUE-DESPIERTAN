@@ -20,13 +20,15 @@ export default function Privacidad(){
    <p>Los comentarios de usuarios con correo verificado se hacen públicos después de superar comprobaciones automáticas de seguridad, sin aprobación editorial previa. Se muestra el nombre público elegido y el texto. La dirección editorial podrá retirar contenidos abusivos, improcedentes o que expongan datos personales, y conservar registros de actuaciones para seguridad y atención de reclamaciones.</p>
    <h2>Servicios y transferencias</h2>
    <p>El sitio emplea Vercel para el alojamiento y Supabase para autenticación y datos de la comunidad. Estos proveedores pueden tratar información técnica en otras jurisdicciones conforme a sus condiciones. No vendemos datos de lectores ni habilitamos publicidad personalizada propia.</p>
+   <h2>Videos de YouTube</h2>
+   <p>La videoteca muestra miniaturas alojadas por YouTube. Al elegir reproducir una reflexión, se carga su reproductor en modo de privacidad mejorada. YouTube puede recibir información técnica de la conexión y tratar datos conforme a sus propias políticas. También puedes abrir el video directamente en YouTube. La revista no almacena el archivo audiovisual.</p>
    <h2>Seguridad y conservación</h2>
    <p>Aplicamos acceso restringido por funciones, verificación de correo, límites contra envíos excesivos y mecanismos de denuncia. Conservamos los datos mientras la cuenta y las participaciones sean necesarias para las finalidades indicadas o para gestionar solicitudes legítimas. Las solicitudes de eliminación se estudiarán atendiendo a las obligaciones legales y la integridad de las conversaciones.</p>
    <h2>Tus derechos</h2>
    <p>Puedes solicitar información, consulta, corrección, actualización, supresión o revocación del consentimiento escribiendo a <a href="mailto:pquedespiertan@gmail.com">pquedespiertan@gmail.com</a>, indicando desde el mismo correo de tu cuenta la petición y, si corresponde, el enlace a la publicación. Responderemos conforme a las normas colombianas de protección de datos personales, especialmente la Ley 1581 de 2012 y sus disposiciones aplicables.</p>
    <h2>Cuidado de la privacidad de terceros</h2>
    <p>No publiques datos de niños, niñas o adolescentes, información médica identificable, datos de contacto privados de otras personas, ni revelaciones protegidas por secreto pastoral o sacramental. Si identificas una publicación problemática, utiliza «Reportar» o escribe al correo editorial.</p>
-   <p><strong>Actualizada:</strong> 13 de noviembre de 2026.</p>
+   <p><strong>Actualizada:</strong> 7 de diciembre de 2026.</p>
   </div>
  </section>;
 }

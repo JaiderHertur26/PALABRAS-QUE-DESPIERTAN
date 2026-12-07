@@ -10,6 +10,7 @@ export function Footer(){
    <div><h2>La revista</h2><nav aria-label="Lectura de la revista">
     <a href="/revista">Portada editorial</a>
     <a href="/mensajes">Mensajes</a>
+    <a href="/videoteca">Videoteca</a>
     <a href="/articulos">Artículos teológicos</a>
     <a href="/series">Series</a>
     <a href="/temporadas">Temporadas</a>
