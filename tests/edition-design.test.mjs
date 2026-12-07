@@ -11,7 +11,7 @@ test("Dirección de arte unificada, adaptable y no aplicada a impresión",()=>{
 });
 test("Portada y revista utilizan contenido público vigente y no fechas futuras",()=>{
  const home=read("app/page.tsx"),revista=read("app/revista/page.tsx");
- assert.match(home,/await publicInicio\(\)/);assert.match(home,/ultimoArticulo=recientes\[0\]/);
+ assert.match(home,/await Promise\.all\(\[publicInicio\(\),publicVideos\(3\)\.catch\(\(\)=>\[\]\)\]\)/);assert.match(home,/ultimoArticulo=recientes\[0\]/);
  assert.match(revista,/portada=recientes\[0\]/);
  assert.doesNotMatch(home+revista,/snapshotArticles|editorial_items|APROBADO/);
 });

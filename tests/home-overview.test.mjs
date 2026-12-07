@@ -10,7 +10,7 @@ test("La portada usa un único catálogo compacto para artículos y mensajes",()
  assert.match(part,/\.in\("kind",\["articulo","mensaje"\]\)/);
  assert.doesNotMatch(part,/\.select\("[^"]*body/);
  assert.match(part,/\.filter\(effective\)/);
- assert.match(page,/await publicInicio\(\)/);
+ assert.match(page,/await Promise\.all\(\[publicInicio\(\),publicVideos\(3\)\.catch\(\(\)=>\[\]\)\]\)/);
  assert.doesNotMatch(page,/await Promise\.all\(\[publicArticulos\(\),publicTemas\(\),publicMensajes\(\)\]\)/);
 });
 test("La simplificación no introduce caché compartida ni debilita el control editorial",()=>{
