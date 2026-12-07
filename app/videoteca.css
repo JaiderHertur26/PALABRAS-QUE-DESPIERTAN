@@ -13,3 +13,6 @@
 @media(max-width:760px){.pqd-video-feature{grid-template-columns:1fr;gap:1.4rem}.pqd-video-hero .pqd-player-wrap{max-width:240px}.pqd-video-hero .pqd-hero-copy{grid-row:1}.pqd-video-hero .pqd-hero-actions{margin-top:.6rem}.pqd-excerpt{display:none}.pqd-video-masthead .lead{margin-bottom:.5rem}.pqd-video-masthead{margin-bottom:1rem}.pqd-video-heading h1{font-size:2.35rem}.pqd-archive{margin-top:2rem}.pqd-video-grid,.pqd-mag-video .pqd-video-grid{grid-template-columns:1fr}.pqd-video-copy h3{font-size:1.25rem}.pqd-video-detail .pqd-player-wrap{max-width:285px}}
 @media print{.pqd-player-wrap,.pqd-share,.pqd-filter,.pqd-pagination,.pqd-archive,.pqd-hero-actions{display:none}.pqd-video-feature{display:block;border:0;background:none}.pqd-reflection-text{color:#111}}
 @media(prefers-reduced-motion:reduce){.pqd-video-card{transition:none}}
+
+/* Preserve verified editorial cover at its original central 9:16 framing; remove only the duplicated lateral background. */
+.pqd-play-poster .pqd-thumbnail-editorial,.pqd-video-image .pqd-thumbnail-editorial{object-fit:cover;object-position:center}.pqd-thumbnail-unavailable{position:absolute;inset:0;display:grid;place-items:start center;padding:1rem;text-align:center;color:var(--gold-bright);background:#201e19;font-family:var(--serif);font-size:.8rem}

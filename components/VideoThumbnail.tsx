@@ -1,9 +1,14 @@
 "use client";
 import {useState,useEffect,useRef} from "react";
+const editorialCovers=new Set(["04in3Q45yoc","SxoNH3ciXws","2r9FuDJ5X1M"]);
 export function VideoThumbnail({id,title="",priority=false}:{id:string;title?:string;priority?:boolean}){
- const [fallback,setFallback]=useState(0);
+ const [index,setIndex]=useState(0);
  const img=useRef<HTMLImageElement>(null);
- useEffect(()=>{if(img.current?.complete&&!img.current.naturalWidth&&fallback<2)setFallback(n=>Math.min(n+1,2))},[fallback]);
- const formats=["oardefault","maxresdefault","hqdefault"];
- return <img ref={img} className={"pqd-thumbnail "+(fallback===0?"pqd-thumbnail-vertical":"pqd-thumbnail-fallback")} src={"https://i.ytimg.com/vi/"+id+"/"+formats[Math.min(fallback,2)]+".jpg"} alt={title} loading={priority?"eager":"lazy"} fetchPriority={priority?"high":"auto"} decoding="async" referrerPolicy="no-referrer" onError={()=>setFallback(n=>Math.min(n+1,2))}/>;
+ const local=editorialCovers.has(id);
+ const candidates=[...(local?["/videoteca-portadas/"+id+".jpg"]:[]),"https://i.ytimg.com/vi/"+id+"/maxresdefault.jpg","https://i.ytimg.com/vi/"+id+"/hqdefault.jpg","https://i.ytimg.com/vi/"+id+"/oardefault.jpg"];
+ const reject=()=>setIndex(n=>Math.min(n+1,candidates.length));
+ const check=(el:HTMLImageElement)=>{if(el.complete&&(el.naturalWidth<240||el.naturalHeight<180))reject()};
+ useEffect(()=>{if(img.current)check(img.current)},[index]);
+ if(index>=candidates.length)return <span className="pqd-thumbnail-unavailable" aria-label={title||"Reflexión audiovisual"}>Palabras que despiertan</span>;
+ return <img key={index} ref={img} className={"pqd-thumbnail "+(local&&index===0?"pqd-thumbnail-editorial":"pqd-thumbnail-fallback")} src={candidates[index]} alt={title} loading={priority?"eager":"lazy"} fetchPriority={priority?"high":"auto"} decoding="async" referrerPolicy="no-referrer" onLoad={e=>check(e.currentTarget)} onError={reject}/>;
 }
