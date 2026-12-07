@@ -1,11 +1,13 @@
 import Image from "next/image";
+import {publicVideos} from "@/lib/videoteca";
+import {VideoCard} from "@/components/VideoCard";
 import {autor,descripcion,etiquetaEstado,temporadas,fechaDePublicacion} from "@/lib/editorial";
 import {publicInicio} from "@/lib/editorial-live";
 
 export const dynamic="force-dynamic";
 export const metadata={alternates:{canonical:"https://www.palabrasquedespiertan.online/",types:{"application/rss+xml":"/feed.xml"}}};
 export default async function Inicio(){
- const {articulos,temas,mensajes}=await publicInicio();
+ const [{articulos,temas,mensajes},videos]=await Promise.all([publicInicio(),publicVideos(3).catch(()=>[])]);
  const recientes=[...articulos].sort((a,b)=>b.fecha.localeCompare(a.fecha)||b.id.localeCompare(a.id));
  const ultimoArticulo=recientes[0];
  const destacado=mensajes[0];
@@ -20,7 +22,7 @@ export default async function Inicio(){
     <div className="edition-deck"><p>{descripcion}</p><span>Dirección editorial · {autor}</span></div>
     <div className="edition-rule"><span/><span aria-hidden="true">✦</span><span/></div>
     <nav className="edition-index" aria-label="Explorar la revista">
-     <a className="button-gold" href="/mensajes">Mensajes <span aria-hidden="true">↗</span></a><a href="/articulos">Investigaciones <span>{articulos.length}</span></a><a href="/series">Series</a><a href="/temporadas">Temporadas</a><a href="/buscar">Buscar por tema ↗</a>
+     <a className="button-gold" href="/mensajes">Mensajes <span aria-hidden="true">↗</span></a><a href="/articulos">Investigaciones <span>{articulos.length}</span></a><a href="/videoteca">Videoteca</a><a href="/series">Series</a><a href="/temporadas">Temporadas</a><a href="/buscar">Buscar por tema ↗</a>
     </nav>
     <div className="edition-hero">
      <div className="edition-hero-copy">
@@ -58,6 +60,7 @@ export default async function Inicio(){
   {mensajes.length>0&&<section className="shell edition-section" aria-labelledby="recent-messages"><div className="edition-section-heading"><div><p className="eyebrow">05 / MOMENTOS DE LECTURA</p><h2 id="recent-messages">Palabras para el camino.</h2></div><a className="text-link" href="/mensajes">Todos los mensajes ↗</a></div>
    <div className="edition-message-grid">{mensajes.slice(0,4).map(m=><article key={m.id}><a href={"/mensajes/"+m.slug}><Image src={m.imagen} alt={"Tarjeta original de "+m.titulo} width={1254} height={1254} sizes="(max-width:600px) 45vw, 23vw"/><p className="eyebrow">{m.id} · REFLEXIÓN</p><h3>{m.titulo}</h3></a><time dateTime={m.fecha}>{fechaDePublicacion(m.fecha)}</time></article>)}</div>
   </section>}
+  {videos.length>0&&<section className="shell edition-section pqd-mag-video" aria-labelledby="home-videos"><div className="edition-section-heading"><div><p className="eyebrow">REFLEXIONES AUDIOVISUALES</p><h2 id="home-videos">Un minuto de profundidad.</h2></div><a className="text-link" href="/videoteca">Toda la videoteca →</a></div><div className="pqd-video-grid">{videos.map(v=><VideoCard key={v.reflection_date} video={v}/>)}</div></section>}
   <section className="shell edition-section" aria-labelledby="routes-title"><div className="edition-section-heading"><div><p className="eyebrow">06 / RUTAS DE LECTURA</p><h2 id="routes-title">Cada descubrimiento abre otro.</h2></div><a className="text-link" href="/buscar">Buscar por tema ↗</a></div>
    <div className="edition-routes">{seriesVisibles.slice(0,3).map((s,i)=><a className="edition-route" href={"/series/"+s.id} key={s.id}><span>0{i+1}</span><div><p className="eyebrow">SERIE</p><h3>{s.titulo}</h3><small>{etiquetaEstado(mensajes.filter(m=>m.serie===s.id).length)}</small></div><span aria-hidden="true">↗</span></a>)}
    <a className="edition-route" href="/temporadas"><span>◇</span><div><p className="eyebrow">COLECCIONES</p><h3>Temporadas de reflexión</h3><small>{temporadasVisibles.length} itinerarios disponibles</small></div><span aria-hidden="true">↗</span></a>

@@ -1,0 +1,3 @@
+"use client";
+import {useState} from "react";
+export function ShareReflection({title,date}:{title:string;date:string}){const [status,setStatus]=useState("");async function share(){const url=new URL("/videoteca/"+date,window.location.origin).href;try{if(navigator.share){await navigator.share({title,url});return}await navigator.clipboard.writeText(url);setStatus("Enlace copiado")}catch(e){if(e instanceof Error&&e.name==="AbortError")return;setStatus("No se pudo compartir. Puedes copiar la dirección de esta página.")}}return <div className="pqd-share"><button type="button" className="button-outline" onClick={share}>Compartir reflexión</button><span role="status">{status}</span></div>}
