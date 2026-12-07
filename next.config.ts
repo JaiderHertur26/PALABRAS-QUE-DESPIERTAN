@@ -6,6 +6,9 @@ const nextConfig:NextConfig={
  experimental:{cpus:2},
  images:{formats:["image/avif","image/webp"]},
  // BEFORE the public filesystem: all scheduled message media is date-gated.
+ async redirects(){
+  return [{source:"/series/:path*",destination:"/mensajes",permanent:true},{source:"/temporadas/:path*",destination:"/mensajes",permanent:true}];
+ },
  async rewrites(){
   return {beforeFiles:[
    {source:"/mensajes/:filename(pd-\\d{3}-[a-z0-9-]+).png",destination:"/api/mensajes/portada/:filename"},

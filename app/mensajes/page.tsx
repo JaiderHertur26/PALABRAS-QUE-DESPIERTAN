@@ -39,7 +39,7 @@ export default async function Mensajes({searchParams}: {searchParams: Promise<Pa
       <h2>Aprender a confiar</h2>
       <p>La publicación de Palabras que despiertan comenzó con la Temporada 07 y la serie «La oración que abre el corazón».</p>
       <p>Los pensamientos siguientes aparecerán aquí únicamente después de comprobar su publicación. Mientras tanto, puedes volver a esta primera reflexión y profundizar en su fundamento bíblico.</p>
-      <a className="text-link" href="/series/T07-S01">Conocer la primera serie ↗</a>
+      <a className="text-link" href="/mensajes">Explorar mensajes ↗</a>
     </aside>}
   </div> :
    <div className="empty-state"><h2>No encontramos reflexiones con esos criterios</h2><p>Prueba una palabra más general o regresa al archivo completo. Los mensajes pendientes de publicación no aparecen en esta página.</p><a className="button-outline" href="/mensajes">Ver todos los mensajes</a></div>}

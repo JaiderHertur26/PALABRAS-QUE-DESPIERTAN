@@ -11,8 +11,6 @@ const principal=[
  {titulo:"Sobre el autor",href:"/autor"}
 ];
 const secundarios=[
- {titulo:"Series",href:"/series"},
- {titulo:"Temporadas",href:"/temporadas"},
  {titulo:"Teología",href:"/teologia"},
  {titulo:"Contacto",href:"/contacto"},
  {titulo:"Participar",href:"/participar"},

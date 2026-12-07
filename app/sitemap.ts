@@ -8,8 +8,8 @@ export default async function sitemap():Promise<MetadataRoute.Sitemap>{
  const [articulos,mensajes,temas]=await Promise.all([publicArticulos(),publicMensajes(),publicTemas()]);
  const videos=await publicVideos().catch(()=>[]);
  const base=(process.env.NEXT_PUBLIC_SITE_URL||"https://www.palabrasquedespiertan.online").replace(/\/+$/,"");
- const staticPaths=["/","/revista","/videoteca","/articulos","/teologia","/mensajes","/autor","/series",
-  "/temporadas","/testimonios","/contacto","/redes","/participar","/novedades","/privacidad"];
+ const staticPaths=["/","/revista","/videoteca","/articulos","/teologia","/mensajes","/autor",
+  "/testimonios","/contacto","/redes","/participar","/novedades","/privacidad"];
  const launch=new Date("2026-11-13T12:00:00Z");
  const safeDate=(iso:string)=>{const time=Date.parse(iso+"T12:00:00Z");return new Date(Number.isFinite(time)?Math.min(time,Date.now()):Date.now())};
  return [

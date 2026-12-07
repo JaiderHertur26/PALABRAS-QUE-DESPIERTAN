@@ -6,24 +6,22 @@ import {verifyPrivateGraphics} from "../scripts/verify-private-graphics.mjs";
 const root=path.resolve(import.meta.dirname,"..");
 const read=p=>fs.readFileSync(path.join(root,p),"utf8");
 
-test("Inicio nunca promociona temporadas ni series sin mensajes publicados",()=>{
- const home=read("app/page.tsx");
- assert.match(home,/temporadas\.filter\(t=>mensajes\.some\(m=>m\.temporada===t\.id\)\)/);
- assert.match(home,/\.filter\(s=>mensajes\.some\(m=>m\.serie===s\.id\)\)/);
- assert.doesNotMatch(home,/Sin publicaciones aún|Planificada/);
+test("La navegación pública no enlaza series ni temporadas",()=>{
+ for(const f of ["app/page.tsx","app/revista/page.tsx","app/mensajes/page.tsx","app/mensajes/[slug]/page.tsx","components/Header.tsx","components/Footer.tsx","app/sitemap.ts"])assert.doesNotMatch(read(f),/["\x60]\/(?:series|temporadas)(?:\/|["\x60])/);
 });
-test("Bibliotecas de temporadas y series filtran el plan privado",()=>{
- const seasons=read("app/temporadas/page.tsx");
- const series=read("app/series/page.tsx");
- assert.match(seasons,/visibles=temporadas\.filter/);
- assert.match(series,/visibles=temporadas\.filter/);
- assert.match(seasons,/t\.series\.filter/);
- assert.match(series,/t\.series\.filter/);
+test("Las páginas retiradas redirigen permanentemente a Mensajes",()=>{
+ const config=read("next.config.ts");
+ for(const section of ["series","temporadas"]){
+  assert.ok(config.includes('{source:"/'+section+'/:path*",destination:"/mensajes",permanent:true}'));
+  assert.equal(fs.existsSync(path.join(root,"app",section,"page.tsx")),false);
+  assert.equal(fs.existsSync(path.join(root,"app",section,"[id]","page.tsx")),false);
+ }
 });
-test("Una temporada o serie sin publicaciones responde 404",()=>{
- assert.match(read("app/temporadas/[id]/page.tsx"),/if\(publicados\.length===0\)notFound\(\)/);
- assert.match(read("app/series/[id]/page.tsx"),/if\(disponibles\.length===0\)notFound\(\)/);
+test("El archivo conserva su catálogo privado y filtros públicos existentes",()=>{
+ assert.match(read("app/mensajes/page.tsx"),/buscarPublicos\(\{q,temporada,serie,orden\}\)/);
+ assert.match(read("app/mensajes/page.tsx"),/await publicMensajes\(\)/);
 });
+
 test("Imágenes originales futuras requieren elegibilidad pública, incluso optimizadas",()=>{
  const guard=read("proxy.ts");
  assert.match(guard,/editorial_items/);

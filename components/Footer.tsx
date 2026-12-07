@@ -12,8 +12,6 @@ export function Footer(){
     <a href="/mensajes">Mensajes</a>
     <a href="/videoteca">Videoteca</a>
     <a href="/articulos">Artículos teológicos</a>
-    <a href="/series">Series</a>
-    <a href="/temporadas">Temporadas</a>
    </nav></div>
    <div><h2>Comunidad</h2><nav aria-label="Participación de la comunidad">
     <a href="/testimonios">Testimonios</a>

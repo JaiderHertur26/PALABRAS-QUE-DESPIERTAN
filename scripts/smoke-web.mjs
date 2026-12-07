@@ -15,15 +15,14 @@ const articles=JSON.parse(await fs.readFile(path.join(root,"data","public-articl
 const base=process.env.WEB_BASE_URL||"http://localhost:3191";
 const routes=[
  "/","/revista","/mensajes","/articulos","/testimonios","/participar",
- "/series","/temporadas","/teologia","/autor","/contacto","/redes",
+ "/videoteca","/teologia","/autor","/contacto","/redes",
  "/buscar","/privacidad","/aviso-legal","/robots.txt","/icon.png",
  "/manifest.webmanifest","/sitemap.xml",
- ...datos.temporadas.map(t=>"/temporadas/"+t.id),
- ...datos.temporadas.flatMap(t=>t.series.map(s=>"/series/"+s.id)),
  ...datos.mensajes.map(m=>"/mensajes/"+m.slug),
  ...topics.map(t=>"/testimonios/"+t.slug),
  ...articles.map(a=>"/articulos/"+a.slug)
 ];
+for(const route of ["/series","/series/T07-S01","/temporadas","/temporadas/T07"]){const res=await fetch(base+route,{redirect:"manual"});assert.equal(res.status,308);assert.equal(new URL(res.headers.get("location"),base).pathname,"/mensajes")}
 let ok=0;
 for(const ruta of routes){
  const res=await fetch(base+ruta);

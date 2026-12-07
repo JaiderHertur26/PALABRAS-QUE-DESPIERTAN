@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import type {Metadata} from "next";
-import {autor,temporadas} from "@/lib/editorial";
+import {autor} from "@/lib/editorial";
 import {publicArticulos,publicTemas,publicMensajes} from "@/lib/editorial-live";
 import {MessageCard} from "@/components/MessageCard";
 import {publicVideos} from "@/lib/videoteca";
@@ -18,7 +18,6 @@ export default async function Revista(){
  const mensaje=mensajes[0];
  const recientes=[...articulos].sort((a,b)=>b.fecha.localeCompare(a.fecha)||b.id.localeCompare(a.id));
  const portada=recientes[0];
- const t07=temporadas.find(t=>t.id==="T07");
  return <div className="magazine-page">
   <div className="shell magazine-top">
    <Breadcrumbs items={[{texto:"Revista"}]}/>
@@ -53,10 +52,7 @@ export default async function Revista(){
    <div className="magazine-section-heading"><div><p className="eyebrow">LA PALABRA BREVE</p><h2 id="mag-messages">Mensajes para meditar</h2></div><Link className="text-link" href="/mensajes">Archivo de mensajes ↗</Link></div>
    <div className="magazine-feature">
     <div className="magazine-feature-items">{mensajes.slice(0,3).map(m=><MessageCard mensaje={m} key={m.id}/>)}</div>
-    <div className="magazine-feature-notes"><span className="magazine-issue-number">07</span><h3>{t07?.titulo}</h3>
-     <p>La publicación comenzó con la Temporada 07 y la serie «La oración que abre el corazón». Los demás mensajes se incorporarán después de su difusión oficial.</p>
-     <Link className="text-link" href="/temporadas/T07">Explorar este itinerario ↗</Link>
-    </div>
+    <div className="magazine-feature-notes"><p className="eyebrow">LECTURA Y CONTEMPLACIÓN</p><h3>Palabras para el camino</h3><p>Encuentra las reflexiones publicadas en un solo archivo y vuelve a ellas cuando necesites detenerte y profundizar.</p><Link className="text-link" href="/mensajes">Explorar mensajes ↗</Link></div>
    </div>
   </section>
 
