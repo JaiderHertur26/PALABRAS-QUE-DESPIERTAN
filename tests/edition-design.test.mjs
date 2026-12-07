@@ -35,3 +35,5 @@ test("Message section feature uses only filtered public results and complete ori
  assert.match(page,/src=\{destacado.imagen\}/);
  assert.match(css,/\.message-edition-art img\{[^}]*object-fit:contain/);
 });
+
+test("La portada enlaza las cuatro lineas editoriales y la busqueda",()=>{const home=read("app/page.tsx");const nav=home.split('<nav className="edition-index"')[1].split("</nav>")[0];for(const route of ["/mensajes","/articulos","/videoteca","/testimonios","/buscar"])assert.ok(nav.includes('href="'+route+'"'));assert.doesNotMatch(nav,/href="\/(series|temporadas)/);});

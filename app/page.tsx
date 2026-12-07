@@ -20,7 +20,7 @@ export default async function Inicio(){
     <div className="edition-deck"><p>{descripcion}</p><span>Dirección editorial · {autor}</span></div>
     <div className="edition-rule"><span/><span aria-hidden="true">✦</span><span/></div>
     <nav className="edition-index" aria-label="Explorar la revista">
-     <a className="button-gold" href="/mensajes">Mensajes <span aria-hidden="true">↗</span></a><a href="/articulos">Investigaciones <span>{articulos.length}</span></a><a href="/videoteca">Videoteca</a><a href="/buscar">Buscar por tema ↗</a>
+     <a className="button-gold" href="/mensajes">Mensajes <span aria-hidden="true">↗</span></a><a href="/articulos">Investigaciones <span>{articulos.length}</span></a><a href="/videoteca">Videoteca</a><a href="/testimonios">Testimonios</a><a href="/buscar">Buscar por tema ↗</a>
     </nav>
     <div className="edition-hero">
      <div className="edition-hero-copy">
