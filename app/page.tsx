@@ -1,15 +1,20 @@
 import Image from "next/image";
 import {publicVideos} from "@/lib/videoteca";
 import {VideoCard} from "@/components/VideoCard";
+import {VideoThumbnail} from "@/components/VideoThumbnail";
+import {colombianToday,displayDate} from "@/lib/video-link";
 import {autor,descripcion,fechaDePublicacion} from "@/lib/editorial";
 import {publicInicio} from "@/lib/editorial-live";
 
 export const dynamic="force-dynamic";
 export const metadata={alternates:{canonical:"https://www.palabrasquedespiertan.online/",types:{"application/rss+xml":"/feed.xml"}}};
 export default async function Inicio(){
- const [{articulos,temas,mensajes},videos]=await Promise.all([publicInicio(),publicVideos(3).catch(()=>[])]);
+ const [{articulos,temas,mensajes},videos]=await Promise.all([publicInicio(),publicVideos(4).catch(()=>[])]);
  const recientes=[...articulos].sort((a,b)=>b.fecha.localeCompare(a.fecha)||b.id.localeCompare(a.id));
  const ultimoArticulo=recientes[0];
+ const otrosArticulos=recientes.slice(1,4);
+ const [reflexion,...otrosVideos]=videos;
+ const etiquetaReflexion=reflexion?.reflection_date===colombianToday()?"Reflexión del día":"Última reflexión publicada";
  const destacado=mensajes[0];
  const primerArticulo=[...articulos].sort((a,b)=>a.id.localeCompare(b.id))[0];
  return <>
@@ -22,6 +27,15 @@ export default async function Inicio(){
     <nav className="edition-index" aria-label="Explorar la revista">
      <a className="button-gold" href="/mensajes">Mensajes <span aria-hidden="true">↗</span></a><a href="/articulos">Investigaciones <span>{articulos.length}</span></a><a href="/videoteca">Videoteca</a><a href="/testimonios">Testimonios</a><a href="/buscar">Buscar por tema ↗</a>
     </nav>
+    {reflexion&&<section className="edition-daily" aria-labelledby="edition-daily-title">
+     <div className="edition-daily-cover"><VideoThumbnail id={reflexion.youtube_id!} /></div>
+     <div className="edition-daily-copy">
+      <p className="eyebrow">{etiquetaReflexion} <span aria-hidden="true">·</span> <time dateTime={reflexion.reflection_date}>{displayDate(reflexion.reflection_date)}</time></p>
+      <h2 id="edition-daily-title">{reflexion.title}</h2>
+      <p className="edition-daily-reference">{reflexion.bible_reference}</p>
+     </div>
+     <a className="button-gold" href={"/videoteca/"+reflexion.reflection_date}>Ver y meditar</a>
+    </section>}
     <div className="edition-hero">
      <div className="edition-hero-copy">
       <p className="eyebrow">01 / {ultimoArticulo?"INVESTIGACIÓN EN PORTADA":"BIENVENIDOS A LA REVISTA"}</p>
@@ -47,9 +61,9 @@ export default async function Inicio(){
     </div>
    </div>
   </section>
-  {recientes.length>0&&<section className="shell edition-section" aria-labelledby="ultimo-articulo-titulo">
+  {otrosArticulos.length>0&&<section className="shell edition-section" aria-labelledby="ultimo-articulo-titulo">
    <div className="edition-section-heading"><div><p className="eyebrow">03 / CUADERNOS DE INVESTIGACIÓN</p><h2 id="ultimo-articulo-titulo">El placer de comprender.</h2></div><a className="text-link" href="/articulos">Toda la biblioteca ↗</a></div>
-   <div className="edition-research-grid">{recientes.slice(0,3).map(a=><article className="edition-research-card" key={a.id}>
+   <div className="edition-research-grid">{otrosArticulos.map(a=><article className="edition-research-card" key={a.id}>
     {a.imagen&&<a className="edition-research-cover" href={"/articulos/"+a.slug} aria-label={"Leer "+a.titulo}><Image src={a.imagen} alt={"Portada original "+a.id} width={1024} height={1536} sizes="(max-width:600px) 84vw, (max-width:960px) 40vw, 24vw"/></a>}
     <div><p className="eyebrow">{a.id} · INVESTIGACIÓN</p><h3><a href={"/articulos/"+a.slug}>{a.titulo}</a></h3>{a.subtitulo&&<p className="edition-subtitle">{a.subtitulo}</p>}<p>{a.resumen.slice(0,190)}{a.resumen.length>190?"…":""}</p><a className="text-link" href={"/articulos/"+a.slug}>Continuar leyendo ↗</a></div>
    </article>)}</div>
@@ -58,7 +72,7 @@ export default async function Inicio(){
   {mensajes.length>0&&<section className="shell edition-section" aria-labelledby="recent-messages"><div className="edition-section-heading"><div><p className="eyebrow">05 / MOMENTOS DE LECTURA</p><h2 id="recent-messages">Palabras para el camino.</h2></div><a className="text-link" href="/mensajes">Todos los mensajes ↗</a></div>
    <div className="edition-message-grid">{mensajes.slice(0,4).map(m=><article key={m.id}><a href={"/mensajes/"+m.slug}><Image src={m.imagen} alt={"Tarjeta original de "+m.titulo} width={1254} height={1254} sizes="(max-width:600px) 45vw, 23vw"/><p className="eyebrow">{m.id} · REFLEXIÓN</p><h3>{m.titulo}</h3></a><time dateTime={m.fecha}>{fechaDePublicacion(m.fecha)}</time></article>)}</div>
   </section>}
-  {videos.length>0&&<section className="shell edition-section pqd-mag-video" aria-labelledby="home-videos"><div className="edition-section-heading"><div><p className="eyebrow">REFLEXIONES AUDIOVISUALES</p><h2 id="home-videos">Un minuto de profundidad.</h2></div><a className="text-link" href="/videoteca">Toda la videoteca →</a></div><div className="pqd-video-grid">{videos.map(v=><VideoCard key={v.reflection_date} video={v}/>)}</div></section>}
+  {otrosVideos.length>0&&<section className="shell edition-section pqd-mag-video" aria-labelledby="home-videos"><div className="edition-section-heading"><div><p className="eyebrow">REFLEXIONES AUDIOVISUALES</p><h2 id="home-videos">Un minuto de profundidad.</h2></div><a className="text-link" href="/videoteca">Toda la videoteca →</a></div><div className="pqd-video-grid">{otrosVideos.map(v=><VideoCard key={v.reflection_date} video={v}/>)}</div></section>}
   <section className="shell edition-section home-testimony-preview" aria-labelledby="testimony-preview-title"><div className="edition-section-heading"><div><p className="eyebrow">06 / COMUNIDAD DE LECTORES</p><h2 id="testimony-preview-title">Escuchar la vida.</h2></div><a className="text-link" href="/testimonios">Explorar temas ↗</a></div><div className="topic-grid compact">{temas.filter(t=>t.destacado).map(t=><a key={t.slug} href={"/testimonios/"+t.slug} className="topic-card"><span className="topic-number">{t.numero}</span><p className="eyebrow">{t.categoria}</p><h3>{t.titulo}</h3><p>{t.pregunta}</p><span className="topic-cta">Leer y compartir ↗</span></a>)}</div></section>
   <section className="edition-colophon"><div className="shell edition-band-inner"><div><p className="eyebrow">07 / DIRECCIÓN EDITORIAL</p><h2>{autor}</h2><p>Una propuesta católica de lectura, investigación y diálogo.</p></div><div className="hero-actions"><a className="button-outline" href="/autor">Sobre el autor ↗</a><a className="button-gold" href="/novedades">Ver novedades ↗</a></div></div></section>
  </>;

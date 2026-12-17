@@ -1,7 +1,10 @@
 import Link from "next/link";
 import type {Metadata} from "next";
 import {notFound} from "next/navigation";
-import {publicTemas} from "@/lib/editorial-live";
+import {publicArticulosIndice,publicMensajes,publicTemas} from "@/lib/editorial-live";
+import {publicVideos} from "@/lib/videoteca";
+import {temasDeTestimonio} from "@/lib/editorial-topics";
+import {EditorialThemeReading} from "@/components/EditorialThemeReading";
 import {Breadcrumbs} from "@/components/Breadcrumbs";
 import {DiscussionDeferred} from "@/components/community/DiscussionDeferred";
 import {avisoTestimonios} from "@/lib/community/rules";
@@ -13,6 +16,10 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
 }
 export default async function Tema({params}:{params:Promise<{slug:string}>}){
  const {slug}=await params;const t=(await publicTemas()).find(x=>x.slug===slug);if(!t)notFound();
+ const temas=temasDeTestimonio(t.slug);
+ const [articulos,mensajes,videos]=temas.length
+  ?await Promise.all([publicArticulosIndice(),publicMensajes(),publicVideos(12).catch(()=>[])])
+  :[[],[],[]];
  return <section className="shell content-page testimony-detail">
   <Breadcrumbs items={[{texto:"Revista",href:"/revista"},{texto:"Testimonios",href:"/testimonios"},{texto:t.titulo}]}/>
   <header className="topic-detail-header">
@@ -24,6 +31,8 @@ export default async function Tema({params}:{params:Promise<{slug:string}>}){
    <p className="biblical-ref">Para meditar: {t.referencia}</p>
    <div className="topic-question"><span aria-hidden="true">“</span><h2>{t.pregunta}</h2></div>
   </div>
+  <EditorialThemeReading temas={temas} articulos={articulos} mensajes={mensajes} videos={videos}
+   mensajePrincipal={t.slug==="orar-cuando-cuesta"?"PD-008":undefined}/>
   <div className="testimony-disclaimer"><span aria-hidden="true">✧</span><p>{avisoTestimonios}</p></div>
   <DiscussionDeferred tipo="tema" id={t.slug} titulo={t.titulo}/>
   <div className="end-link"><Link className="text-link" href="/testimonios">Explorar otros temas ↗</Link></div>

@@ -41,8 +41,27 @@ const articulosCurados:Record<string,readonly TemaId[]>={
 };
 const mensajesCurados:Record<string,readonly TemaId[]>={
  "PD-001":["oracion","confianza"],
- "PD-002":["oracion","confianza"]
+ "PD-002":["oracion","confianza"],
+ "PD-008":["oracion","espiritu"]
 };
+
+const testimoniosCurados=new Map<string,readonly TemaId[]>([
+ ["orar-cuando-cuesta",["oracion"]],
+ ["confiar-en-la-sequia",["confianza"]],
+ ["esperanza-ante-la-perdida",["esperanza"]]
+]);
+const videosCurados=new Map<string,readonly TemaId[]>([
+ ["dios no se salto la historia",["salvacion","esperanza"]],
+ ["la respuesta tenia rostros",["cristo"]],
+ ["tu primera respuesta no es la ultima",["esperanza"]]
+]);
+
+export function temasDeTestimonio(slug:string):readonly TemaId[]{
+ return testimoniosCurados.get(slug)??[];
+}
+export function temasDeVideo(video:{title:string}):readonly TemaId[]{
+ return videosCurados.get(normalizarTema(video.title))??temasEvidentes(video.title);
+}
 const pistas:Record<TemaId,RegExp>={
  oracion:/\b(oracion|orar|rezar|plegaria)\b/,
  confianza:/\b(confiar|confianza|confiamos)\b/,
@@ -59,7 +78,7 @@ function temasEvidentes(texto:string):TemaId[]{
  const n=normalizarTema(texto);
  return temasEditoriales.filter(t=>pistas[t.id].test(n)).map(t=>t.id);
 }
-export function temasDeArticulo(a:ArticuloPublico):TemaId[]{
+export function temasDeArticulo(a:Pick<ArticuloPublico,"id"|"titulo"|"subtitulo">):TemaId[]{
  const declarados=articulosCurados[a.id];
  return declarados?[...declarados]:temasEvidentes([a.titulo,a.subtitulo].join(" "));
 }

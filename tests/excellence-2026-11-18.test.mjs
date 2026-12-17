@@ -44,8 +44,11 @@ test("La portada móvil permite llegar a publicaciones directamente",()=>{
 test("Novedades y RSS usan solo el catálogo público y no recopilan datos personales",()=>{
  const page=read("app/novedades/page.tsx");
  const feed=read("app/feed.xml/route.ts");
- assert.match(page,/publicArticulos,publicMensajes/);
- assert.match(feed,/publicArticulos,publicMensajes/);
+ const catalogo=read("lib/editorial-news.ts");
+ assert.match(page,/await publicNovedades\(12\)/);
+ assert.match(feed,/await publicNovedades\(30\)/);
+ assert.match(catalogo,/publicArticulos\(\),publicMensajes\(\),publicVideos\(limite\)/);
+ assert.match(catalogo,/ruta:"\/videoteca\/"\+v\.reflection_date/);
  assert.match(feed,/escapeXml/);
  assert.match(feed,/Cache-Control/);
  assert.doesNotMatch(page+feed,/insert\(|fetch\(.*subscribe|localStorage|email_address/);
@@ -83,4 +86,22 @@ test("Se mantiene la identidad visual sin cambios en las tarjetas originales",()
  assert.match(home,/src=\{destacado.imagen\}/);
  assert.match(read("app/edition.css"),/\.edition-side-image img\{[^}]*object-fit:contain/);
  assert.doesNotMatch(css,/\.featured-message-image\s*\{[^}]*display:none/);
+});
+
+test("La reflexión visible en portada conserva su fecha local y no repite los destacados",()=>{
+ const page=read("app/page.tsx");
+ assert.match(page,/reflection_date===colombianToday\(\)\?"Reflexión del día":"Última reflexión publicada"/);
+ assert.ok(page.indexOf('className="edition-daily"')<page.indexOf('className="edition-hero"'));
+ assert.match(page,/recientes\.slice\(1,4\)/);
+ assert.match(page,/otrosVideos\.map/);
+});
+test("Testimonios y videos enlazan por tema a publicaciones visibles",()=>{
+ const testimony=read("app/testimonios/[slug]/page.tsx"),video=read("app/videoteca/[fecha]/page.tsx");
+ const readMore=read("components/EditorialThemeReading.tsx");
+ assert.match(testimony,/publicArticulosIndice\(\),publicMensajes\(\),publicVideos\(12\)/);
+ assert.match(testimony,/orar-cuando-cuesta"\?"PD-008"/);
+ assert.match(video,/temasDeVideo\(v\)/);
+ assert.match(video,/EditorialThemeReading temas=\{temas\}/);
+ assert.match(readMore,/comparteTema\(temas,clasificados\)/);
+ assert.match(readMore,/mensajesDelTema\.find/);
 });

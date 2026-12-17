@@ -2,7 +2,7 @@ import Link from "next/link";
 import type {ArticuloPublico} from "@/lib/community/publications";
 import type {Mensaje} from "@/lib/editorial";
 import {enlacesDeFundamento} from "@/lib/editorial-links";
-import {temaPorId,temasDeArticulo,temasDeMensaje} from "@/lib/editorial-topics";
+import {comparteTema,temaPorId,temasDeArticulo,temasDeMensaje} from "@/lib/editorial-topics";
 
 export function EditorialConnections({articulos=[],mensajes=[],desde,codigo}:{
  articulos?:ArticuloPublico[];mensajes?:Mensaje[];desde:"articulo"|"mensaje";codigo:string;
@@ -20,6 +20,13 @@ export function EditorialConnections({articulos=[],mensajes=[],desde,codigo}:{
  const etiquetas=actual
   ?desde==="articulo"?temasDeArticulo(actual as ArticuloPublico):temasDeMensaje(actual as Mensaje)
   :[];
+ const relacionado=desde==="articulo"
+  ?mensajes.find(m=>comparteTema(etiquetas,temasDeMensaje(m)))
+  :articulos.find(a=>comparteTema(etiquetas,temasDeArticulo(a)));
+ const camino=relacionado&&{
+  href:(desde==="articulo"?"/mensajes/":"/articulos/")+relacionado.slug,
+  titulo:relacionado.titulo,etiqueta:desde==="articulo"?"Reflexión sobre el tema":"Investigación sobre el tema"
+ };
  const catalogo=desde==="articulo"?"/mensajes":"/articulos";
  return <aside className="article-related" aria-labelledby="continue-reading-title">
   <p className="eyebrow">{otros.length?"LECTURAS VINCULADAS":"OTROS CAMINOS DE LECTURA"}</p>
@@ -27,7 +34,9 @@ export function EditorialConnections({articulos=[],mensajes=[],desde,codigo}:{
   {otros.length>0
    ?<><p>Estas publicaciones desarrollan una relación temática concreta, cada una con su propio contexto y nivel de profundidad.</p>
       <div className="article-related-links">{otros.map(item=><Link key={item.id} href={item.href} prefetch={false}><small>{item.etiqueta} · {item.id}</small><strong>{item.titulo} ↗</strong></Link>)}</div></>
-   :<p>Continúa por los temas de esta lectura o explora otras publicaciones de la revista. No se atribuye aquí un fundamento idéntico a contenidos distintos.</p>}
+   :camino&&<div className="article-related-links">
+    <Link href={camino.href} prefetch={false}><small>{camino.etiqueta}</small><strong>{camino.titulo}</strong></Link>
+   </div>}
   {etiquetas.length>0&&<nav className="editorial-topic-links" aria-label="Temas de esta lectura">
    {etiquetas.map(id=><Link key={id} href={"/buscar?tema="+id} prefetch={false}>{temaPorId(id).nombre}</Link>)}
   </nav>}

@@ -153,10 +153,10 @@ export const publicArticulo=cache(async(slug:string):Promise<ArticuloPublico|nul
  };
 });
 
-export type ArticuloIndice=Pick<ArticuloPublico,"id"|"slug"|"titulo">;
+export type ArticuloIndice=Pick<ArticuloPublico,"id"|"slug"|"titulo"|"subtitulo">;
 export const publicArticulosIndice=cache(async():Promise<ArticuloIndice[]>=>{
  const {data,error}=await admin().from("editorial_items")
-  .select("slug,code,title,state,scheduled_at").eq("kind","articulo");
+  .select("slug,code,title,subtitle,state,scheduled_at").eq("kind","articulo");
  if(error)throw Error("No se pudo verificar el índice de artículos: "+error.code);
- return (data||[]).filter(effective).map(row=>({id:row.code,slug:row.slug,titulo:row.title}));
+ return (data||[]).filter(effective).map(row=>({id:row.code,slug:row.slug,titulo:row.title,subtitulo:row.subtitle}));
 });

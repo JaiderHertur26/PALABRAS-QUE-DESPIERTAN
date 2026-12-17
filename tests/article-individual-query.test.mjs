@@ -18,7 +18,7 @@ test("El artículo individual consulta solo su obra, con validación de fecha y 
 test("El índice no descarga cuerpos ni publica materiales futuros",()=>{
  const source=read("lib/editorial-live.ts");
  const part=source.slice(source.indexOf("export const publicArticulosIndice="));
- assert.match(part,/\.select\("slug,code,title,state,scheduled_at"\)/);
+ assert.match(part,/\.select\("slug,code,title,subtitle,state,scheduled_at"\)/);
  assert.match(part,/\.filter\(effective\)/);
  assert.doesNotMatch(part,/\.select\("[^"]*body/);
 });
