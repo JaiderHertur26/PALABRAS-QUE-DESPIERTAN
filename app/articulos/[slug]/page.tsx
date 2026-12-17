@@ -27,10 +27,13 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
  if(!a)return {title:"Artículo no disponible",robots:{index:false}};
  const excerpt=a.resumen.replace(/\s+/g," ").trim().slice(0,160);
  const canonical=articleSite+"/articulos/"+a.slug;
- const original=articleImage(a);
  const cover=/^\/articulos\/(art-\d{3})\.png$/.exec(a.imagen||"");
- const image=cover?articleSite+"/api/articulos/portada/"+cover[1]+"-social-v1.jpg":original;
- const socialImage=cover?{url:image,secureUrl:image,width:1200,height:630,type:"image/jpeg",alt:a.titulo}:{url:image,alt:a.titulo};
+ const image=cover
+  ?articleSite+"/articulos/"+cover[1]+"-social-v1.jpg"
+  :new URL(a.imagen||"/identidad/vista-previa-social.jpg",articleSite).href;
+ const socialImage=cover||!a.imagen
+  ?{url:image,secureUrl:image,width:1200,height:630,type:"image/jpeg",alt:a.titulo}
+  :{url:image,alt:a.titulo};
  const tags=temasDeArticulo(a).map(id=>temaPorId(id).nombre);
  return {
   title:a.titulo,description:excerpt,
@@ -38,7 +41,7 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
   openGraph:{type:"article",title:a.titulo,description:excerpt,locale:"es_CO",
    url:canonical,siteName:"Palabras que despiertan",authors:[articleSite+"/autor"],
    publishedTime:a.fecha,modifiedTime:articleModified(a),tags,images:[socialImage]},
-  twitter:{card:"summary_large_image",title:a.titulo,description:excerpt,images:[image]},
+  twitter:{card:"summary_large_image",title:a.titulo,description:excerpt,images:[{url:image,alt:socialImage.alt}]},
   robots:{index:true,follow:true}
  };
 }

@@ -7,11 +7,19 @@ import {agruparCiclos} from "@/lib/article-cycles";
 import {ArticleTopicBadges} from "@/components/ArticleTopicBadges";
 import {temasDeArticulo,temasEditoriales} from "@/lib/editorial-topics";
 
+const title="Artículos de investigación teológica";
+const description="Biblioteca de investigaciones teológicas originales de P. Jaider Herrera Turizo, publicadas en la revista Palabras que despiertan.";
+const socialImage={url:"/identidad/vista-previa-social.jpg",width:1200,height:630,type:"image/jpeg",alt:"Palabras que despiertan, revista teológica"};
+
 export const metadata:Metadata={
- title:"Artículos de investigación teológica",
- description:"Biblioteca de investigaciones teológicas originales de P. Jaider Herrera Turizo, publicadas en la revista Palabras que despiertan.",
+ title,
+ description,
  alternates:{canonical:"/articulos"},
- openGraph:{title:"Artículos | Palabras que despiertan",description:"Escritura, Tradición, Magisterio y vida: una colección original de investigación teológica."}
+ openGraph:{
+  type:"website",title,description,url:"/articulos",siteName:"Palabras que despiertan",
+  locale:"es_CO",images:[socialImage]
+ },
+ twitter:{card:"summary_large_image",title,description,images:[{url:socialImage.url,alt:socialImage.alt}]}
 };
 
 export const dynamic="force-dynamic";

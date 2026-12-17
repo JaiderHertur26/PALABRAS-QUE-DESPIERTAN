@@ -49,9 +49,8 @@ test("Portadas originales de artículos: biblioteca, ficha, SEO y privacidad seg
  assert.match(article,/research-article-cover/);
  assert.match(article,/const articleSite="https:\/\/www\.palabrasquedespiertan\.online"/);
  assert.match(article,/return new URL\(a\.imagen\|\|"\/identidad\/cruz-fondo\.png",articleSite\)\.href/);
- assert.match(article,/const image=articleImage\(a\)/);
- assert.match(article,/openGraph:\{type:"article"[\s\S]*?images:\[\{url:image,alt:a\.titulo\}\]/);
- assert.match(article,/twitter:\{card:"summary_large_image",title:a\.titulo,description:excerpt,images:\[image\]\}/);
+ assert.match(article,/openGraph:\{type:"article"[\s\S]*?images:\[socialImage\]/);
+ assert.match(article,/twitter:\{card:"summary_large_image",title:a\.titulo,description:excerpt,images:\[\{url:image,alt:socialImage\.alt\}\]\}/);
  assert.match(article,/image:articleImage\(a\),url:articleSite\+"\/articulos\/"\+a\.slug/);
  assert.match(article,/if\(!a\)return \{title:"[^"]+",robots:\{index:false\}\}/);
  assert.match(article,/<Image src=\{a\.imagen\}[^>]*width=\{1024\} height=\{1536\}/);

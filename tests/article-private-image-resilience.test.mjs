@@ -22,6 +22,20 @@ test("Las portadas tienen respaldo persistente en Storage privado en despliegues
  assert.doesNotMatch(route,/getPublicUrl|createSignedUrl/);
 });
 
+test("Las miniaturas sociales conservan el control editorial en una URL rastreable",()=>{
+ const metadata=read("app/articulos/[slug]/page.tsx");
+ const library=read("app/articulos/page.tsx");
+ const next=read("next.config.ts");
+ const route=read("app/api/articulos/portada/[filename]/route.ts");
+ assert.ok(metadata.includes('articleSite+"/articulos/"+cover[1]+"-social-v1.jpg"'));
+ assert.doesNotMatch(metadata,/\/api\/articulos\/portada/);
+ assert.ok(next.includes('source:"/articulos/art-:id(\\\\d{3})-social-v1.jpg",destination:"/api/articulos/portada/art-:id-social-v1.jpg"'));
+ assert.ok(read("app/robots.ts").includes('"/api/"'));
+ assert.ok(route.includes("social&&article.approved_by_author!==true"));
+ assert.ok(library.includes('/identidad/vista-previa-social.jpg'));
+ assert.match(library,/images:\[socialImage\]/);
+});
+
 test("No se trasladan las catorce portadas futuras al repositorio público",()=>{
  const ignore=read(".gitignore");
  assert.match(ignore,/\/public\/articulos\/art-\[0-9\]/);

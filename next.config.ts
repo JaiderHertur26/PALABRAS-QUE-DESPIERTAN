@@ -13,7 +13,9 @@ const nextConfig:NextConfig={
   return {beforeFiles:[
    {source:"/mensajes/:filename(pd-\\d{3}-[a-z0-9-]+).png",destination:"/api/mensajes/portada/:filename"},
    {source:"/mensajes/historias/:code(pd-\\d{3}).png",destination:"/api/mensajes/historia/:code"},
-   {source:"/articulos/art-:id(\\d{3}).png",destination:"/api/articulos/portada/art-:id"}
+   {source:"/articulos/art-:id(\\d{3}).png",destination:"/api/articulos/portada/art-:id"},
+   // Social crawlers can request the JPEG without exposing the private storage or other API routes.
+   {source:"/articulos/art-:id(\\d{3})-social-v1.jpg",destination:"/api/articulos/portada/art-:id-social-v1.jpg"}
   ]};
  },
  async headers(){
